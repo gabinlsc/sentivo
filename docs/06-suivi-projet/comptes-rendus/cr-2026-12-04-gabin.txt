@@ -1,0 +1,8 @@
+Compte rendu, vendredi 4 décembre 2026, projet Sentivo
+Gabin (front / UX)
+
+Finalisation des maquettes Figma du site, en version mobile et desktop. Elles couvrent l'accueil, la recherche, la fiche produit, le panier, le parcours de paiement, l'espace client et le back-office.
+
+J'ai aussi travaillé sur les éléments liés à la maquette (charte graphique, cohérence des écrans) et j'ai aidé les autres membres de l'équipe sur leurs tâches, en attendant le retour du client sur les questions de cadrage.
+
+Prochaine étape : intégrer les retours du client aux maquettes.

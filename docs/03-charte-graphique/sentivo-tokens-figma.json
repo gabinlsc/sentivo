@@ -1,0 +1,222 @@
+{
+  "couleurs": {
+    "marque": {
+      "sarcelle": {
+        "value": "#0B6B6B",
+        "type": "color",
+        "description": "Boutons, liens, onglet actif"
+      },
+      "sarcelle-fonce": {
+        "value": "#075353",
+        "type": "color",
+        "description": "Survol et état pressé"
+      },
+      "sarcelle-clair": {
+        "value": "#3BB3AE",
+        "type": "color",
+        "description": "Données, thème sombre"
+      },
+      "sarcelle-50": {
+        "value": "#E6F2F1",
+        "type": "color",
+        "description": "Fonds d'information, champ actif"
+      },
+      "nuit": {
+        "value": "#0B1620",
+        "type": "color",
+        "description": "Carrousel, visuels, pied de page"
+      },
+      "ambre": {
+        "value": "#E3A32B",
+        "type": "color",
+        "description": "Accent rare : focus, point du panier"
+      }
+    },
+    "neutres": {
+      "encre": {
+        "value": "#0F1B26",
+        "type": "color",
+        "description": "Texte principal"
+      },
+      "ardoise": {
+        "value": "#55636E",
+        "type": "color",
+        "description": "Texte secondaire"
+      },
+      "filet": {
+        "value": "#DCE4E6",
+        "type": "color",
+        "description": "Bordures"
+      },
+      "brume": {
+        "value": "#F5F7F7",
+        "type": "color",
+        "description": "Fond de page"
+      },
+      "blanc": {
+        "value": "#FFFFFF",
+        "type": "color",
+        "description": "Cartes, champs, en-tête"
+      }
+    },
+    "statuts": {
+      "disponible": {
+        "value": "#1D7A4D",
+        "type": "color"
+      },
+      "disponible-fond": {
+        "value": "#E5F3EC",
+        "type": "color"
+      },
+      "maintenance": {
+        "value": "#8A5A00",
+        "type": "color"
+      },
+      "maintenance-fond": {
+        "value": "#FBF0D9",
+        "type": "color"
+      },
+      "indisponible": {
+        "value": "#A8361F",
+        "type": "color"
+      },
+      "indisponible-fond": {
+        "value": "#F8E6E1",
+        "type": "color"
+      }
+    },
+    "categories-graphiques": {
+      "soc": {
+        "value": "#009A90",
+        "type": "color"
+      },
+      "edr": {
+        "value": "#D9961A",
+        "type": "color"
+      },
+      "xdr": {
+        "value": "#5A4FA8",
+        "type": "color"
+      },
+      "cloud": {
+        "value": "#C2547A",
+        "type": "color"
+      }
+    }
+  },
+  "typographie": {
+    "titre-1": {
+      "value": {
+        "fontFamily": "IBM Plex Sans Condensed",
+        "fontWeight": "Bold",
+        "fontSize": "40",
+        "lineHeight": "44"
+      },
+      "type": "typography",
+      "description": "Mobile : 28 / 31"
+    },
+    "titre-2": {
+      "value": {
+        "fontFamily": "IBM Plex Sans Condensed",
+        "fontWeight": "Bold",
+        "fontSize": "26",
+        "lineHeight": "29"
+      },
+      "type": "typography",
+      "description": "Mobile : 19 / 22"
+    },
+    "titre-3": {
+      "value": {
+        "fontFamily": "IBM Plex Sans",
+        "fontWeight": "SemiBold",
+        "fontSize": "17",
+        "lineHeight": "24"
+      },
+      "type": "typography"
+    },
+    "texte": {
+      "value": {
+        "fontFamily": "IBM Plex Sans",
+        "fontWeight": "Regular",
+        "fontSize": "15",
+        "lineHeight": "23"
+      },
+      "type": "typography"
+    },
+    "bouton": {
+      "value": {
+        "fontFamily": "IBM Plex Sans",
+        "fontWeight": "SemiBold",
+        "fontSize": "14",
+        "lineHeight": "14",
+        "letterSpacing": "2%",
+        "textCase": "uppercase"
+      },
+      "type": "typography"
+    },
+    "prix": {
+      "value": {
+        "fontFamily": "IBM Plex Mono",
+        "fontWeight": "Medium",
+        "fontSize": "28",
+        "lineHeight": "28"
+      },
+      "type": "typography"
+    },
+    "etiquette": {
+      "value": {
+        "fontFamily": "IBM Plex Mono",
+        "fontWeight": "Medium",
+        "fontSize": "11",
+        "lineHeight": "11",
+        "letterSpacing": "8%",
+        "textCase": "uppercase"
+      },
+      "type": "typography"
+    }
+  },
+  "rayons": {
+    "controle": {
+      "value": "6",
+      "type": "borderRadius"
+    },
+    "carte": {
+      "value": "8",
+      "type": "borderRadius"
+    },
+    "bloc": {
+      "value": "10",
+      "type": "borderRadius"
+    },
+    "pilule": {
+      "value": "999",
+      "type": "borderRadius"
+    }
+  },
+  "espacements": {
+    "1": {
+      "value": "4",
+      "type": "spacing"
+    },
+    "2": {
+      "value": "8",
+      "type": "spacing"
+    },
+    "3": {
+      "value": "12",
+      "type": "spacing"
+    },
+    "4": {
+      "value": "16",
+      "type": "spacing"
+    },
+    "6": {
+      "value": "24",
+      "type": "spacing"
+    },
+    "8": {
+      "value": "32",
+      "type": "spacing"
+    }
+  }
+}
