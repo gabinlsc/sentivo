@@ -16,7 +16,7 @@ Projet d'étude Bachelor Développeur B3 (2026/2027). Le client fictif Sentivo, 
 
 | Dossier | Contenu | À ouvrir avec |
 |---|---|---|
-| `docs/01-sujet-et-modalites/` | Sujet du projet B3 et modalités d'évaluation (documents de l'école, non publiés ici) | - |
+| `docs/01-sujet-et-modalites/` | Sujet du projet B3 (cahier des charges Sentivo) et modalités d'évaluation des apprenants | Lecteur PDF |
 | `docs/02-cadrage-besoin/` | Les 90 questions au client, la version courte de 14 questions prioritaires, les personas et cas d'usage avec leur diagramme | Éditeur de texte ou Markdown |
 | `docs/03-charte-graphique/` | Page complète de la charte et des maquettes, planche de charte en SVG, jetons de design pour Figma | Navigateur (HTML), Figma |
 | `docs/04-maquettes/` | Les 24 écrans en SVG à importer dans Figma, 27 aperçus PNG de la maquette native, le script qui construit la maquette Figma interactive | Visionneuse d'images, Figma |
