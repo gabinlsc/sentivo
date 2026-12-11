@@ -1,9 +1,10 @@
 // @ts-nocheck
 // ============================================================================
-// SENTIVO · Maquette Figma native (charte v0.2)
+// SENTIVO · Maquette Figma native (charte v0.3)
 // À coller dans le plugin Scripter, dans un fichier Figma NEUF, puis ▶.
 // Construit : styles de couleur, de texte et d'ombre ; composants interactifs ;
-// 14 écrans mobiles, 3 écrans desktop ; prototype animé.
+// 19 écrans mobiles + 3 superpositions, 18 écrans desktop (dont 10 de back-office)
+// + 1 superposition, 4 e-mails transactionnels ; prototype animé.
 // ============================================================================
 
 const say = (m) => { try { print(m); } catch (e) { console.log(m); } };
@@ -275,7 +276,7 @@ const BOARD = F('Design system Sentivo', 'VERTICAL', { gap: 64, pad: [64, 64] })
 await fill(BOARD, 'white');
 DSP.appendChild(BOARD);
 add(BOARD, await txt('Sentivo · Design system', 'display'));
-add(BOARD, await txt('Charte v0.2, proposition à valider au cadrage du 05/01/2027. Composants interactifs : survolez-les et cliquez-les en mode présentation.', 'body', 'slate'));
+add(BOARD, await txt('Charte v0.3, proposition à valider au cadrage du 05/02/2027. Composants interactifs : survolez-les et cliquez-les en mode présentation.', 'body', 'slate'));
 async function section(title) {
   const s = F(title, 'VERTICAL', { gap: 20 });
   add(BOARD, s);
@@ -446,23 +447,23 @@ function badge(st, label) {
 {
   const row = await section('Alertes');
   const comps = [];
-  for (const type of ['Info', 'Erreur']) {
+  for (const type of ['Info', 'Attention', 'Erreur']) {
     const c = figma.createComponent();
     c.name = 'Type=' + type;
     c.layoutMode = 'HORIZONTAL'; c.primaryAxisSizingMode = 'FIXED'; c.counterAxisSizingMode = 'AUTO';
     c.resize(358, 40); c.counterAxisSizingMode = 'AUTO';
     c.paddingTop = c.paddingBottom = 12; c.paddingLeft = c.paddingRight = 14; c.itemSpacing = 10; c.cornerRadius = 8;
-    await fill(c, type === 'Info' ? 'teal50' : 'errBg');
+    await fill(c, type === 'Info' ? 'teal50' : type === 'Attention' ? 'warnBg' : 'errBg');
     const ic = F('Pictogramme', 'HORIZONTAL', { r: 10, align: 'CENTER', justify: 'CENTER' }); fixWH(ic, 20, 20);
-    await fill(ic, type === 'Info' ? 'teal' : 'err');
+    await fill(ic, type === 'Info' ? 'teal' : type === 'Attention' ? 'warn' : 'err');
     add(ic, await txt(type === 'Info' ? 'i' : '!', 'bold', 'white', 'Signe'));
     add(c, ic);
-    add(c, await txt(type === 'Info' ? 'Un compte entreprise est nécessaire pour payer. Votre panier sera conservé.' : 'Ce service est momentanément indisponible.', 'small', 'ink', 'Message'), 'FILL');
+    add(c, await txt(type === 'Info' ? 'Un compte entreprise est nécessaire pour payer. Votre panier sera conservé.' : type === 'Attention' ? 'Les modifications ne sont pas encore publiées.' : 'Ce service est momentanément indisponible.', 'small', 'ink', 'Message'), 'FILL');
     comps.push(c); add(row, c);
   }
   const set = figma.combineAsVariants(comps, row);
   set.name = 'Alerte';
-  gridVariants(set, 2, 16);
+  gridVariants(set, 3, 16);
   KEY.alert = textProps(set, ['Message']);
   SET.alert = set;
 }
@@ -1114,6 +1115,8 @@ const M = {
   code: mscreen('M07 · Checkout · Code', 'white'), bill: mscreen('M08 · Checkout · Facturation', 'white'), pay: mscreen('M09 · Checkout · Paiement', 'white'),
   wait: mscreen('M10 · Paiement en cours', 'white'), done: mscreen('M11 · Confirmation', 'white'), login: mscreen('M12 · Connexion', 'white'),
   sub: mscreen('M13 · Mes abonnements'), contact: mscreen('M14 · Contact et FAQ'),
+  forgot: mscreen('M15 · Mot de passe oublié', 'white'), sent: mscreen('M16 · Lien envoyé', 'white'), newpw: mscreen('M17 · Nouveau mot de passe', 'white'),
+  e404: mscreen('M18 · Erreur 404'), rtl: mscreen('M19 · Accueil en arabe (RTL)'),
   menu: overlayFrame('M20 · Menu (superposition)'), filters: overlayFrame('M21 · Filtres (superposition)', true), chat: overlayFrame('M22 · Assistant (superposition)', true)
 };
 async function header(s) {
@@ -1399,7 +1402,7 @@ async function checkMark(size, op) {
   add(b, field('Mot de passe', '••••••••••', '', 'Erreur'), 'FILL');
   const r = F('Options', 'HORIZONTAL', { align: 'CENTER' }); add(b, r, 'FILL');
   add(r, checkbox('Se souvenir de moi', true)); grow(r);
-  const fg = await txt('Mot de passe oublié ?', 'small', 'teal', 'Lien'); fg.textDecoration = 'UNDERLINE'; add(r, fg);
+  const fg = await txt('Mot de passe oublié ?', 'small', 'teal', 'Lien'); fg.textDecoration = 'UNDERLINE'; add(r, fg); await go(fg, M.forgot);
   const bt = await button('Se connecter'); add(b, bt, 'FILL'); await go(bt, M.sub);
   const al = F('Créer un compte', 'HORIZONTAL', { gap: 4, justify: 'CENTER' }); add(b, al, 'FILL');
   add(al, await txt('Pas encore de compte ?', 'small', 'slate', 'Texte'));
@@ -1546,12 +1549,175 @@ const SUBS = [
   add(inp, await txt('Écrivez votre question…', 'small', 'slate', 'Indication'));
   const sd = F('Envoyer', 'HORIZONTAL', { r: 22, align: 'CENTER', justify: 'CENTER' }); fixWH(sd, 44, 44); await fill(sd, 'night'); add(sd, COMP.i_arrow.createInstance()); add(cp, sd);
 }
+// ---------------------------------------------------------------------------
+// v0.3 · Mot de passe oublié, erreur 404, accueil en arabe (RTL)
+// ---------------------------------------------------------------------------
+const MAILIC = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="#0B6B6B" stroke-width="1.8"/><path d="M3.8 7 L12 13 L20.2 7" fill="none" stroke="#0B6B6B" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const LOST = '<svg xmlns="http://www.w3.org/2000/svg" width="358" height="200" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0B1620"/><g fill="none" stroke="#1F3A44" stroke-width="1"><circle cx="160" cy="96" r="26"/><circle cx="160" cy="96" r="52"/><circle cx="160" cy="96" r="78"/><circle cx="160" cy="96" r="104"/><line x1="40" y1="96" x2="280" y2="96"/><line x1="160" y1="0" x2="160" y2="180"/></g><path d="M160 96 L160 18 A78 78 0 0 1 227.5 57 Z" fill="#3BB3AE" fill-opacity="0.16"/><circle cx="160" cy="96" r="4" fill="#3BB3AE"/><circle cx="236" cy="140" r="5" fill="none" stroke="#E3A32B" stroke-width="2" stroke-dasharray="3 2"/><path d="M247 136.5c0-2.4 1.8-3.8 3.8-3.8s3.7 1.4 3.7 3.4c0 2.8-3.4 3-3.4 5.6" fill="none" stroke="#E3A32B" stroke-width="1.8" stroke-linecap="round"/><circle cx="251.1" cy="145.2" r="1.2" fill="#E3A32B"/></svg>';
+function centered(t) { t.textAlignHorizontal = 'CENTER'; return t; }
+async function lnk(parent, label, dest) {
+  const t = await txt(label, 'small', 'teal', 'Lien'); t.textDecoration = 'UNDERLINE'; add(parent, t);
+  if (dest) await go(t, dest);
+  return t;
+}
+async function bullets(parent, items, icon) {
+  const l = F('Liste', 'VERTICAL', { gap: 8 }); add(parent, l, 'FILL');
+  for (const it of items) {
+    const r = F(it, 'HORIZONTAL', { gap: 8, align: 'CENTER' }); add(l, r, 'FILL');
+    if (icon) { const c = F('Validé', 'HORIZONTAL', { r: 8, align: 'CENTER', justify: 'CENTER' }); fixWH(c, 16, 16); await fill(c, 'ok'); add(c, svgNode('Coche', SVG.check, 12)); add(r, c); }
+    else { const d = figma.createEllipse(); d.name = 'Puce'; d.resize(6, 6); await fill(d, 'teal'); add(r, d); }
+    add(r, await txt(it, 'small', icon ? 'ink' : 'slate', 'Texte'), 'FILL');
+  }
+  return l;
+}
+// M15 Mot de passe oublié
+{
+  const b = await header(M.forgot);
+  await backLink(b, 'Retour à la connexion');
+  add(b, await txt('Mot de passe oublié', 'h1', 'ink', 'Titre'), 'FILL');
+  add(b, await txt('Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.', 'body', 'ink', 'Intro'), 'FILL');
+  add(b, field('E-mail professionnel', 'claire.martin@exemple-industrie.fr', '', 'Focus'), 'FILL');
+  const bt = await button('Envoyer le lien'); add(b, bt, 'FILL'); await go(bt, M.sent);
+  add(b, alertBox('Info', 'Le lien est valable 24 heures et ne fonctionne qu’une fois.'), 'FILL');
+  const ft = F('Plus d’accès', 'VERTICAL', { gap: 2, align: 'CENTER', pad: [16, 0, 0, 0] }); add(b, ft, 'FILL'); await stroke(ft, 'line', 1, [1, 0, 0, 0]);
+  add(ft, centered(await txt('Vous n’avez plus accès à cette adresse ?', 'small', 'slate', 'Texte')));
+  await lnk(ft, 'Contactez le support', M.contact);
+}
+// M16 Lien envoyé
+{
+  const b = await header(M.sent);
+  await backLink(b, 'Retour à la connexion');
+  const top = F('Confirmation', 'VERTICAL', { gap: 10, align: 'CENTER', pad: [8, 0, 0, 0] }); add(b, top, 'FILL');
+  const ic = F('Enveloppe', 'HORIZONTAL', { r: 32, align: 'CENTER', justify: 'CENTER' }); fixWH(ic, 64, 64); await fill(ic, 'teal50'); add(ic, svgNode('Icône', MAILIC, 30)); add(top, ic);
+  add(top, centered(await txt('Vérifiez votre boîte mail', 'h1', 'ink', 'Titre')), 'FILL');
+  add(top, centered(await txt('Si un compte existe pour claire.martin@exemple-industrie.fr, vous allez recevoir un lien de réinitialisation dans quelques minutes.', 'body', 'ink', 'Texte')), 'FILL');
+  const card = F('Rien reçu', 'VERTICAL', { gap: 10, pad: [14, 16], r: 10 }); add(b, card, 'FILL'); await fill(card, 'mist'); await stroke(card, 'line', 1);
+  add(card, await txt('Rien reçu ?', 'label', 'slate', 'Titre'));
+  await bullets(card, ['Regardez dans les courriers indésirables.', 'Vérifiez l’orthographe de l’adresse.', 'Le lien expire dans 24 heures.']);
+  add(b, await button('Renvoyer le lien dans 0:42', 'Secondaire', 'Désactivé'), 'FILL');
+  const op = await button('Ouvrir ma messagerie'); add(b, op, 'FILL'); await go(op, M.newpw, TR.fade());
+}
+// M17 Nouveau mot de passe (ouvert depuis le lien de l'e-mail)
+{
+  const b = await checkoutHead(M.newpw, 0, 'Choisissez un nouveau mot de passe');
+  const sec = M.newpw.findOne(n => n.type === 'TEXT' && n.name === 'Sécurité'); if (sec) sec.characters = ' Lien sécurisé';
+  add(b, await txt('Pour le compte claire.martin@exemple-industrie.fr. Lien valable jusqu’au 12/12/2026 à 15:42.', 'small', 'slate', 'Intro'), 'FILL');
+  add(b, field('Nouveau mot de passe', 'R0uge-Gorge#26', '', 'Focus'), 'FILL');
+  const mt = F('Robustesse', 'VERTICAL', { gap: 6 }); add(b, mt, 'FILL');
+  const bars = F('Jauge', 'HORIZONTAL', { gap: 4 }); add(mt, bars, 'FILL');
+  for (let i = 0; i < 4; i++) { const r = F('Segment ' + (i + 1), 'HORIZONTAL', { r: 2 }); r.resize(80, 4); add(bars, r, 'FILL'); r.layoutSizingVertical = 'FIXED'; await fill(r, 'ok'); }
+  add(mt, await txt('Robustesse : élevée', 'caption', 'ok', 'Niveau'));
+  await bullets(b, ['8 caractères minimum', 'Une majuscule et une minuscule', 'Un chiffre', 'Un caractère spécial (!, ?, #…)'], true);
+  add(b, field('Confirmer le mot de passe', '••••••••••••••', 'Les deux mots de passe sont identiques.'), 'FILL');
+  add(b, checkbox('Déconnecter mes autres appareils', true));
+  const bt = await button('Enregistrer et me connecter'); add(b, bt, 'FILL'); await go(bt, M.sub, TR.fade());
+}
+// M18 Erreur 404
+{
+  const b = await header(M.e404);
+  const ill = F('Illustration', 'VERTICAL', { r: 12, clip: true }); add(b, ill, 'FILL'); await fill(ill, 'night');
+  const sv = svgNode('Radar vide', LOST, 358); add(ill, sv);
+  const cd = F('Code', 'HORIZONTAL', { pad: [4, 8], r: 4 }); absolute(ill, cd, 12, 12); await fill(cd, 'night2');
+  add(cd, await txt('Erreur 404', 'label', 'amber', 'Code'));
+  add(b, await txt('Cette page a quitté le radar', 'h1', 'ink', 'Titre'), 'FILL');
+  add(b, await txt('Le lien est peut-être ancien, ou l’adresse contient une faute de frappe. Vos abonnements ne sont pas concernés.', 'body', 'ink', 'Texte'), 'FILL');
+  const sf = F('Recherche', 'HORIZONTAL', { gap: 8, pad: [12, 14], r: 6, align: 'CENTER' }); add(b, sf, 'FILL'); await fill(sf, 'white'); await stroke(sf, 'line', 1.5);
+  const si = COMP.i_search.createInstance(); si.rescale(0.75); add(sf, si);
+  add(sf, await txt('Rechercher EDR, XDR, SOC…', 'small', 'slate', 'Indication')); await go(sf, M.search);
+  const ls = F('Raccourcis', 'VERTICAL', { r: 10, clip: true }); add(b, ls, 'FILL'); await fill(ls, 'white'); await stroke(ls, 'line', 1);
+  for (const [i, [t, dst]] of [['Accueil', M.home], ['Toutes les solutions', M.cat], ['Mon espace client', M.login], ['Nous contacter', M.contact]].entries()) {
+    const r = F(t, 'HORIZONTAL', { pad: [14, 16], align: 'CENTER' }); add(ls, r, 'FILL'); if (i) await stroke(r, 'line', 1, [1, 0, 0, 0]);
+    add(r, await txt(t, 'medium', 'ink', 'Libellé')); grow(r);
+    add(r, await txt('→', 'medium', 'teal', 'Flèche'));
+    await go(r, dst);
+  }
+  await fab(M.e404);
+}
+// M19 Accueil en arabe (RTL) : auto-layout construit en miroir, textes alignés à droite
+const AR = {};
+async function arFont(style) {
+  if (AR[style]) return AR[style];
+  const tries = [{ family: 'IBM Plex Sans Arabic', style }, { family: 'IBM Plex Sans Arabic', style: INTER[style] }, { family: 'Noto Sans Arabic', style }, { family: 'Noto Sans Arabic', style: INTER[style] }, { family: 'Noto Sans Arabic', style: 'Regular' }];
+  for (const f of tries) { try { await figma.loadFontAsync(f); AR[style] = f; return f; } catch (e) {} }
+  AR[style] = null; return null;
+}
+async function ar(chars, sk, ck, name, align) {
+  const t = await txt(chars, sk, ck, name);
+  const d = TSD[sk];
+  if (d[1] !== 'mono') { const f = await arFont(d[2]); if (f) t.fontName = f; }
+  t.textCase = 'ORIGINAL'; t.letterSpacing = { value: 0, unit: 'PERCENT' };
+  t.textAlignHorizontal = align || 'RIGHT';
+  return t;
+}
+{
+  const s = M.rtl;
+  await fill(s, BG.get(s));
+  // En-tête miroir : logo à droite, menu à gauche, recherche dessous
+  const h = F('En-tête (RTL)', 'VERTICAL', { gap: 10, pad: [12, 16, 12, 8] }); add(s, h, 'FILL'); await fill(h, 'white'); await stroke(h, 'line', 1, [0, 0, 1, 0]);
+  try { h.scrollBehavior = 'STICKY_SCROLLS'; } catch (e) {}
+  const top = F('Barre', 'HORIZONTAL', { align: 'CENTER' }); add(h, top, 'FILL');
+  add(top, await iconBtn('Bouton menu', 'menu'));
+  add(top, await iconBtn('Bouton panier', 'cart', true));
+  const lg = F('Langue', 'HORIZONTAL', { pad: [3, 8], r: 4 }); await stroke(lg, 'line', 1.5); add(top, lg); add(lg, await ar('ع', 'bold', 'ink', 'Code', 'CENTER'));
+  grow(top);
+  const logo = COMP.logo.createInstance(); logo.name = 'Logo'; add(top, logo); await go(logo, M.home, TR.pushBack());
+  const sf = F('Recherche', 'HORIZONTAL', { gap: 8, pad: [10, 14], r: 6, align: 'CENTER' }); add(h, sf, 'FILL'); h.paddingLeft = 16; await fill(sf, 'mist');
+  add(sf, await ar('ابحث عن خدمة', 'small', 'slate', 'Indication'), 'FILL');
+  const si = COMP.i_search.createInstance(); si.rescale(0.75); add(sf, si);
+  const b = F('Contenu', 'VERTICAL', { gap: 24, pad: [16, 16, 40, 16], align: 'MAX' }); add(s, b, 'FILL');
+  // Bannière du carrousel
+  const car = F('Carrousel', 'VERTICAL', { gap: 10, align: 'CENTER' }); add(b, car, 'FILL');
+  const hero = F('Bannière', 'VERTICAL', { r: 12, clip: true }); add(car, hero, 'FILL'); await fill(hero, 'night');
+  add(hero, pic('Visuel', 'dash', 358, 170), 'FILL');
+  const cp = F('Texte', 'VERTICAL', { gap: 8, pad: [16, 16, 18, 16], align: 'MAX' }); add(hero, cp, 'FILL');
+  const kk = F('Surtitre', 'HORIZONTAL', { gap: 6 }); add(cp, kk);
+  add(kk, await txt('XDR Enterprise', 'label', 'amber', 'Produit')); add(kk, await ar('جديد ·', 'caption', 'amber', 'Nouveau'));
+  add(cp, await ar('وحدة تحكم واحدة لأجهزتك وسحابتك وبريدك الإلكتروني', 'h2', 'white', 'Titre'), 'FILL');
+  add(cp, await ar('ربط تلقائي للتنبيهات واستجابة في أقل من 15 دقيقة.', 'small', 'onDark', 'Texte'), 'FILL');
+  const cta = await button('اكتشف ←'); const cl = cta.findOne(n => n.type === 'TEXT'); if (cl) { const f = await arFont('SemiBold'); if (f) cl.fontName = f; cl.textCase = 'ORIGINAL'; }
+  add(cp, cta); await go(cta, M.prod);
+  const dots = F('Pagination', 'HORIZONTAL', { gap: 6, align: 'CENTER' }); add(car, dots);
+  for (let i = 0; i < 3; i++) { const d = rect('Point ' + (3 - i), i === 2 ? 18 : 6, 6, 3); await fill(d, i === 2 ? 'teal' : 'line'); add(dots, d); }
+  const ft = F('Texte fixe', 'VERTICAL', { gap: 6, align: 'MAX' }); add(b, ft, 'FILL');
+  add(ft, await ar('أمن سيبراني بمستوى مركز عمليات أمنية، دون فريق مخصص.', 'h3', 'ink', 'Titre'), 'FILL');
+  add(ft, await ar('اختر الحماية المناسبة، وفعّلها عبر الإنترنت، وأدِر تراخيصك من مساحة العميل.', 'small', 'slate', 'Texte'), 'FILL');
+  // Tuiles catégories : ordre de lecture de droite à gauche, flèche vers la gauche
+  add(b, await ar('حلولنا', 'h2', 'ink', 'Titre'), 'FILL');
+  const g = F('Grille catégories', 'HORIZONTAL', { gap: 16 }); add(b, g, 'FILL'); g.layoutWrap = 'WRAP'; g.counterAxisSpacing = 16;
+  const TL = [['EDR', 'الأجهزة والخوادم', 'shieldgrid'], ['SOC', 'مراقبة على مدار الساعة', 'radar'], ['Cloud', 'AWS وAzure وGCP', 'cloud'], ['XDR', 'كشف موسّع', 'nodes']];
+  for (const [n, sub, im] of TL) {
+    const t = F('Tuile · ' + n, 'VERTICAL', { pad: [12, 12], r: 10, clip: true, justify: 'MAX' }); fixWH(t, 171, 120); await fill(t, 'night'); add(g, t);
+    const v = pic('Visuel', im, 171, 120); absolute(t, v, 0, 0);
+    const sc = rect('Dégradé', 171, 120); grad(sc, 'night', 0, 0.92); absolute(t, sc, 0, 0);
+    const row = F('Texte', 'HORIZONTAL', { gap: 8, align: 'MAX' }); add(t, row, 'FILL');
+    const arw = COMP.i_back.createInstance(); arw.name = 'Flèche'; arw.rescale(0.8); add(row, arw); arw.opacity = 0;
+    const tt = F('Titres', 'VERTICAL', { gap: 0, align: 'MAX' }); add(row, tt, 'FILL');
+    const nm = await txt(n, 'h2', 'white', 'Nom'); nm.textAlignHorizontal = 'RIGHT'; add(tt, nm, 'FILL');
+    add(tt, await ar(sub, 'caption', 'onDark', 'Sous-titre'), 'FILL');
+    await go(t, M.cat);
+  }
+  // Produits phares
+  add(b, await ar('أفضل المنتجات حالياً', 'h2', 'ink', 'Titre'), 'FILL');
+  const g2 = F('Grille produits', 'HORIZONTAL', { gap: 16 }); add(b, g2, 'FILL');
+  for (const [cat, name, img, pr, unit] of [['SOC', 'SOC 24/7', 'radar', '890 €', 'شهرياً'], ['EDR', 'EDR Pro', 'dash', '7,57 €', 'للجهاز']]) {
+    const c = F('Carte · ' + name, 'VERTICAL', { r: 10, clip: true }); add(g2, c, 'FILL'); await fill(c, 'white'); await stroke(c, 'line', 1); await effect(c, 'card');
+    add(c, pic('Visuel', img, 171, 110), 'FILL');
+    const pb = F('Texte', 'VERTICAL', { gap: 4, pad: [12, 12, 14, 12], align: 'MAX' }); add(c, pb, 'FILL');
+    add(pb, await txt(cat, 'label', 'teal', 'Catégorie'));
+    const nm = await txt(name, 'bold', 'ink', 'Nom'); nm.textAlignHorizontal = 'RIGHT'; add(pb, nm, 'FILL');
+    const pl = F('Prix', 'HORIZONTAL', { gap: 4, align: 'CENTER' }); add(pb, pl);
+    add(pl, await ar(unit, 'caption', 'slate', 'Unité')); add(pl, await txt(pr, 'priceS', 'ink', 'Montant')); add(pl, await ar('ابتداءً من', 'caption', 'slate', 'Préfixe'));
+    await go(c, M.prod);
+  }
+  const nt = F('Note', 'VERTICAL', { gap: 4, pad: [12, 14], r: 8 }); add(b, nt, 'FILL'); await fill(nt, 'warnBg');
+  add(nt, await txt('Maquette : traduction de travail à faire relire par un traducteur natif. Prix, codes et noms de produits restent en écriture latine (de gauche à droite).', 'caption', 'warn', 'Note'), 'FILL');
+}
 // Placement : superpositions sous les écrans
 {
   const maxH = Math.max.apply(null, Object.values(M).filter(s => s !== M.menu && s !== M.filters && s !== M.chat).map(s => s.height));
   [M.menu, M.filters, M.chat].forEach((o, i) => { o.x = i * 470; o.y = maxH + 200; });
 }
-MP.flowStartingPoints = [{ nodeId: M.home.id, name: 'Site mobile' }, { nodeId: M.cart.id, name: 'Tunnel d’achat' }, { nodeId: M.sub.id, name: 'Espace client' }];
+MP.flowStartingPoints = [{ nodeId: M.home.id, name: 'Site mobile' }, { nodeId: M.cart.id, name: 'Tunnel d’achat' }, { nodeId: M.sub.id, name: 'Espace client' }, { nodeId: M.forgot.id, name: 'Mot de passe oublié' }, { nodeId: M.e404.id, name: 'Erreur 404' }, { nodeId: M.rtl.id, name: 'Version arabe (RTL)' }];
 say('Écrans mobiles créés.');
 
 // ---------------------------------------------------------------------------
@@ -1835,6 +2001,224 @@ async function doneStep(parent, title, detail) {
   }
   await dfooter(D.acct);
 }
+// ---------------------------------------------------------------------------
+// v0.3 · Composants du back-office et outils partagés
+// ---------------------------------------------------------------------------
+{
+  const row = await section('Back-office · menu latéral, options, étiquettes');
+  // Entrée du menu latéral : défaut, survol, active
+  let comps = [];
+  for (const st of ['Défaut', 'Survol', 'Actif']) {
+    const c = figma.createComponent(); c.name = 'État=' + st;
+    c.layoutMode = 'HORIZONTAL'; c.resize(216, 40); c.primaryAxisSizingMode = 'FIXED'; c.counterAxisSizingMode = 'AUTO';
+    c.paddingTop = c.paddingBottom = 10; c.paddingLeft = c.paddingRight = 12; c.itemSpacing = 10; c.counterAxisAlignItems = 'CENTER'; c.cornerRadius = 8;
+    if (st === 'Défaut') c.fills = []; else await fill(c, 'night2');
+    const mk = rect('Repère', 3, 16, 2); if (st === 'Actif') await fill(mk, 'amber'); else mk.fills = []; add(c, mk);
+    add(c, await txt('Dashboard', st === 'Actif' ? 'bold' : 'medium', st === 'Défaut' ? 'onDark' : 'white', 'Libellé'), 'FILL');
+    const n = F('Compteur', 'HORIZONTAL', { pad: [1, 6], r: 9 }); await fill(n, 'amber'); add(c, n); add(n, await txt('3', 'caption', 'night', 'Nombre')); n.visible = false;
+    comps.push(c);
+  }
+  const nb = F('Fond sombre', 'HORIZONTAL', { pad: [16, 16], r: 8 }); await fill(nb, 'night'); add(row, nb);
+  comps.forEach(c => add(nb, c));
+  let set = figma.combineAsVariants(comps, nb); set.name = 'Menu back-office'; gridVariants(set, 1, 8);
+  KEY.boNav = textProps(set, ['Libellé']);
+  await on(variant(set, { 'État': 'Défaut' }), HOVER, chg(variant(set, { 'État': 'Survol' }), TR.smart(0.12)));
+  SET.boNav = set;
+  // Option à choisir (bouton radio en carte)
+  comps = [];
+  for (const sel of ['Non', 'Oui']) {
+    const c = figma.createComponent(); c.name = 'Sélection=' + sel;
+    c.layoutMode = 'HORIZONTAL'; c.resize(280, 56); c.primaryAxisSizingMode = 'FIXED'; c.counterAxisSizingMode = 'AUTO';
+    c.paddingTop = c.paddingBottom = 10; c.paddingLeft = c.paddingRight = 12; c.itemSpacing = 10; c.counterAxisAlignItems = 'MIN'; c.cornerRadius = 6;
+    await fill(c, sel === 'Oui' ? 'teal50' : 'white'); await stroke(c, sel === 'Oui' ? 'teal' : 'line', 1.5);
+    const dot = F('Bouton radio', 'HORIZONTAL', { r: 9 }); fixWH(dot, 18, 18); await fill(dot, 'white'); await stroke(dot, sel === 'Oui' ? 'teal' : 'slate', sel === 'Oui' ? 5 : 1.5); add(c, dot);
+    const tx = F('Textes', 'VERTICAL', { gap: 1 }); add(c, tx, 'FILL');
+    add(tx, await txt('Available', 'medium', 'ink', 'Libellé'), 'FILL');
+    add(tx, await txt('Can be bought right away', 'caption', 'slate', 'Détail'), 'FILL');
+    comps.push(c); add(row, c);
+  }
+  set = figma.combineAsVariants(comps, row); set.name = 'Option'; gridVariants(set, 2, 16);
+  KEY.radio = textProps(set, ['Libellé', 'Détail']);
+  await on(variant(set, { 'Sélection': 'Non' }), CLICK, chg(variant(set, { 'Sélection': 'Oui' }), TR.smart(0.12)));
+  SET.radio = set;
+  // Étiquette (caractéristique, formulation)
+  const tg = figma.createComponent(); tg.name = 'Étiquette';
+  tg.layoutMode = 'HORIZONTAL'; tg.primaryAxisSizingMode = 'AUTO'; tg.counterAxisSizingMode = 'AUTO';
+  tg.paddingTop = tg.paddingBottom = 6; tg.paddingLeft = tg.paddingRight = 8; tg.itemSpacing = 6; tg.counterAxisAlignItems = 'CENTER'; tg.cornerRadius = 4;
+  await fill(tg, 'teal50');
+  add(tg, await txt('Windows', 'medium', 'tealDark', 'Libellé'));
+  const x = await txt('×', 'medium', 'tealDark', 'Retirer'); x.opacity = 0.6; add(tg, x);
+  add(row, tg); KEY.tag = textProps(tg, ['Libellé']); COMP.tag = tg;
+}
+function boNav(label, active, count) {
+  const i = variant(SET.boNav, { 'État': active ? 'Actif' : 'Défaut' }).createInstance();
+  setTexts(i, KEY.boNav, { 'Libellé': label }); i.name = 'Menu · ' + label;
+  if (count) { const c = i.findOne(n => n.name === 'Compteur'); c.visible = true; c.findOne(n => n.name === 'Nombre').characters = String(count); }
+  return i;
+}
+function radioOpt(label, detail, on_) { const i = variant(SET.radio, { 'Sélection': on_ ? 'Oui' : 'Non' }).createInstance(); setTexts(i, KEY.radio, { 'Libellé': label, 'Détail': detail }); i.name = 'Option · ' + label; return i; }
+function tag(label) { const i = COMP.tag.createInstance(); setTexts(i, KEY.tag, { 'Libellé': label }); i.name = 'Étiquette · ' + label; return i; }
+async function addTag(parent, label) {
+  const a = F('Ajouter', 'HORIZONTAL', { pad: [5, 8], r: 4 }); await stroke(a, 'line', 1.5); add(parent, a);
+  try { a.dashPattern = [4, 3]; } catch (e) {}
+  add(a, await txt(label, 'medium', 'slate', 'Libellé')); return a;
+}
+// Case à cocher seule (tableaux)
+async function cbox(on_) {
+  const b = F('Case', 'HORIZONTAL', { r: 4, align: 'CENTER', justify: 'CENTER' }); fixWH(b, 18, 18);
+  if (on_) { await fill(b, 'teal'); add(b, svgNode('Coche', SVG.check, 14)); } else { await fill(b, 'white'); await stroke(b, 'slate', 1.5); }
+  return b;
+}
+// Lignes clé / valeur alignées
+async function kvList(parent, rows) {
+  const l = F('Détails', 'VERTICAL', { gap: 8 }); add(parent, l, 'FILL');
+  for (const [k, v, mono] of rows) {
+    const r = F(k, 'HORIZONTAL', { gap: 12, align: 'MIN' }); add(l, r, 'FILL');
+    add(r, await txt(k, 'small', 'slate', 'Clé')); grow(r);
+    if (typeof v === 'string') { const t = await txt(v, mono ? 'priceS' : 'small', 'ink', 'Valeur'); if (mono) t.fontSize = 13; t.textAlignHorizontal = 'RIGHT'; add(r, t); }
+    else add(r, v);
+  }
+  return l;
+}
+// Carte blanche avec titre
+async function boCard(parent, title, hint, sizing) {
+  const c = F(title || 'Carte', 'VERTICAL', { gap: 14, pad: [20, 20], r: 12 }); add(parent, c, sizing === undefined ? 'FILL' : sizing);
+  await fill(c, 'white'); await stroke(c, 'line', 1); await effect(c, 'card');
+  if (title) {
+    const h = F('En-tête', 'HORIZONTAL', { gap: 12, align: 'CENTER' }); add(c, h, 'FILL');
+    add(h, await txt(title, 'h3', 'ink', 'Titre')); grow(h);
+    if (typeof hint === 'string') add(h, await txt(hint, 'caption', 'slate', 'Aide'));
+    else if (hint) add(h, hint);
+  }
+  return c;
+}
+// Onglets de langue FR / EN (point vert = traduit, losange ambre = manquant)
+async function langTabs(parent, tabs) {
+  const t = F('Langues', 'HORIZONTAL', { gap: 4 }); add(parent, t, 'FILL'); await stroke(t, 'line', 1, [0, 0, 1, 0]);
+  for (const [code, on_, ok] of tabs) {
+    const it = F(code, 'HORIZONTAL', { gap: 6, pad: [8, 10], align: 'CENTER' }); add(t, it);
+    if (on_) await stroke(it, 'teal', 2, [0, 0, 2, 0]);
+    const d = ok ? figma.createEllipse() : rect('Repère', 6, 6, 1); d.name = ok ? 'Traduit' : 'À traduire'; d.resize(6, 6); if (!ok) d.rotation = 45; await fill(d, ok ? 'ok' : 'warn'); add(it, d);
+    add(it, await txt(code, 'label', on_ ? 'ink' : 'slate', 'Code'));
+  }
+  return t;
+}
+// Éditeur de texte riche
+async function editor(parent, text, counter) {
+  const e = F('Éditeur', 'VERTICAL', { r: 6, clip: true }); add(parent, e, 'FILL'); await fill(e, 'white'); await stroke(e, 'line', 1.5);
+  const tb = F('Outils', 'HORIZONTAL', { gap: 4, pad: [6, 8], align: 'CENTER' }); add(e, tb, 'FILL'); await fill(tb, 'mist'); await stroke(tb, 'line', 1, [0, 0, 1, 0]);
+  for (const k of ['B', 'I', '|', '• List', '1. List', '|', 'Link']) {
+    if (k === '|') { const s = rect('Séparateur', 1, 16); await fill(s, 'line'); add(tb, s); continue; }
+    const b = F(k, 'HORIZONTAL', { pad: [4, 7], r: 4 }); add(tb, b); const t = await txt(k, 'bold', 'slate', 'Outil'); t.fontSize = 12; add(b, t);
+  }
+  const bd = F('Texte', 'VERTICAL', { pad: [10, 12] }); add(e, bd, 'FILL');
+  add(bd, await txt(text, 'small', 'ink', 'Contenu'), 'FILL');
+  if (counter) {
+    const ft = F('Pied', 'HORIZONTAL', { pad: [6, 12], align: 'CENTER' }); add(e, ft, 'FILL'); await stroke(ft, 'line', 1, [1, 0, 0, 0]);
+    add(ft, await txt(counter[0], 'caption', 'slate', 'Aide')); grow(ft); add(ft, await txt(counter[1], 'caption', 'slate', 'Compteur'));
+  }
+  return e;
+}
+// Petite pastille de catégorie ou de couleur
+async function swatch(k, s) { const r = rect('Pastille', s || 10, s || 10, 2); await fill(r, k); return r; }
+// Poignée de glisser-déposer (2 × 3 points)
+async function grip() {
+  const g = F('Poignée', null, {}); g.resize(10, 16);
+  for (let i = 0; i < 6; i++) { const d = figma.createEllipse(); d.name = 'Point'; d.resize(3, 3); await fill(d, 'slate', 0.7); g.appendChild(d); d.x = (i % 2) * 6; d.y = Math.floor(i / 2) * 6 + 1; }
+  return g;
+}
+// Bouton « danger » (contour ou plein)
+async function dangerBtn(label, solid) {
+  const b = F('Bouton · ' + label, 'HORIZONTAL', { pad: [10, 14], r: 6, align: 'CENTER', justify: 'CENTER' });
+  if (solid) await fill(b, 'err'); else { await fill(b, 'white'); await stroke(b, 'err', 1.5); }
+  add(b, await txt(label, 'bold', solid ? 'white' : 'err', 'Libellé'));
+  return b;
+}
+// Liste de sélection (filtre)
+async function selectBox(label) {
+  const s = F('Sélecteur · ' + label, 'HORIZONTAL', { gap: 8, pad: [9, 12], r: 6, align: 'CENTER' }); await fill(s, 'white'); await stroke(s, 'line', 1.5);
+  add(s, await txt(label, 'medium', 'ink', 'Libellé'));
+  const ch = COMP.i_chevron.createInstance(); ch.rescale(0.6); add(s, ch);
+  return s;
+}
+// Tableau générique : colonnes [titre, largeur (0 = remplit), alignement]
+async function boTable(parent, cols, rows, o) {
+  o = o || {};
+  const t = F(o.name || 'Tableau', 'VERTICAL', { r: 12, clip: true }); add(parent, t, 'FILL'); await fill(t, 'white'); await stroke(t, 'line', 1); if (!o.flat) await effect(t, 'card');
+  const head = F('Colonnes', 'HORIZONTAL', { pad: [10, 20], gap: 16, align: 'CENTER' }); add(t, head, 'FILL'); await fill(head, 'mist');
+  for (const [title, w, al] of cols) {
+    const c = F(title || 'Sélection', 'HORIZONTAL', { justify: al || 'MIN', align: 'CENTER' }); add(head, c, w ? undefined : 'FILL'); if (w) fixW(c, w);
+    if (title === '☐') add(c, await cbox(false)); else if (title) add(c, await txt(title, 'label', 'slate', 'Titre'));
+  }
+  const out = [];
+  for (let r = 0; r < rows.length; r++) {
+    const rw = F('Ligne ' + (r + 1), 'HORIZONTAL', { pad: [o.dense ? 10 : 12, 20], gap: 16, align: 'CENTER' }); add(t, rw, 'FILL'); await stroke(rw, 'line', 1, [1, 0, 0, 0]);
+    if (o.selected && o.selected.includes(r)) await fill(rw, 'teal50');
+    for (let i = 0; i < cols.length; i++) {
+      const [title, w, al] = cols[i];
+      const c = F(title || 'Cellule', 'VERTICAL', { gap: 2, align: al === 'MAX' ? 'MAX' : 'MIN' }); add(rw, c, w ? undefined : 'FILL'); if (w) fixW(c, w);
+      const v = rows[r][i];
+      if (v === null || v === undefined) continue;
+      if (typeof v === 'string') add(c, await txt(v, (o.styles && o.styles[i]) || 'small', (o.colors && o.colors[i]) || 'ink', title || 'Valeur'));
+      else if (Array.isArray(v)) { add(c, await txt(v[0], (o.styles && o.styles[i]) || 'bold', 'ink', 'Principal')); add(c, await txt(v[1], 'caption', 'slate', 'Secondaire')); }
+      else add(c, await v());
+    }
+    out.push(rw);
+  }
+  return { t, rows: out };
+}
+// Gabarit d'écran du back-office : menu latéral sombre + zone principale
+const BO_NAV = [['Dashboard', 'dash'], ['Products', 'prod'], ['Homepage', 'home'], ['Orders', 'ord'], ['Subscriptions', 'sub'], ['Customers', 'cus'], ['Messages', 'msg'], ['Chatbot FAQ', 'faq'], ['Settings', 'set']];
+const BON = [];
+async function boShell(name, active) {
+  const s = F(name, 'HORIZONTAL', {}); DP.appendChild(s);
+  s.resize(1440, 900); s.primaryAxisSizingMode = 'FIXED'; s.counterAxisSizingMode = 'AUTO'; try { s.minHeight = 900; } catch (e) {}
+  await fill(s, 'mist'); s.clipsContent = true;
+  const sb = F('Sidebar', 'VERTICAL', { gap: 4, pad: [24, 16] }); add(s, sb); fixW(sb, 248); sb.layoutSizingVertical = 'FILL'; await fill(sb, 'night');
+  const lg = F('Marque', 'HORIZONTAL', { gap: 8, align: 'CENTER', pad: [0, 8, 24, 8] }); add(sb, lg, 'FILL');
+  add(lg, COMP.logoDark.createInstance());
+  const tg = F('Admin', 'HORIZONTAL', { pad: [3, 6], r: 4 }); await fill(tg, 'night2'); add(lg, tg); add(tg, await txt('Admin', 'label', 'amber', 'Libellé'));
+  for (const [t, k] of BO_NAV) { const it = boNav(t, k === active, t === 'Messages' ? 3 : 0); add(sb, it, 'FILL'); BON.push([it, k, s]); }
+  grow(sb).layoutSizingVertical = 'FILL';
+  const me = F('Utilisateur', 'HORIZONTAL', { gap: 10, align: 'CENTER', pad: [14, 8, 0, 8] }); add(sb, me, 'FILL'); await stroke(me, 'night2', 1, [1, 0, 0, 0]);
+  const av = F('Avatar', 'HORIZONTAL', { r: 16, align: 'CENTER', justify: 'CENTER' }); fixWH(av, 32, 32); await fill(av, 'tealLight'); add(av, await txt('TH', 'bold', 'night', 'Initiales')); add(me, av);
+  const mt = F('Nom', 'VERTICAL', { gap: 0 }); add(me, mt, 'FILL'); add(mt, await txt('Thomas', 'bold', 'white', 'Nom')); add(mt, await txt('E-commerce manager', 'caption', 'onDark', 'Rôle'));
+  const m = F('Main', 'VERTICAL', { gap: 24, pad: [24, 32, 40, 32] }); add(s, m, 'FILL');
+  return { s, m };
+}
+// Barre de titre : fil d'Ariane, titre, badge, sous-titre, actions à droite
+async function boTop(m, title, o) {
+  o = o || {};
+  const tb = F('Barre', 'HORIZONTAL', { gap: 12, align: 'CENTER' }); add(m, tb, 'FILL');
+  const tt = F('Titre', 'VERTICAL', { gap: 4 }); add(tb, tt, 'FILL');
+  let crumb = null;
+  if (o.crumb) { const cr = F('Fil d’Ariane', 'HORIZONTAL', { gap: 6, align: 'CENTER' }); add(tt, cr); crumb = await txt(o.crumb[0], 'medium', 'teal', 'Lien'); add(cr, crumb); add(cr, await txt('/  ' + o.crumb[1], 'small', 'slate', 'Page')); }
+  const tr = F('Ligne titre', 'HORIZONTAL', { gap: 12, align: 'CENTER' }); add(tt, tr);
+  add(tr, await txt(title, 'h1', 'ink', 'Titre'));
+  if (o.badge) add(tr, badge(o.badge[0], o.badge[1]));
+  if (o.sub) add(tt, await txt(o.sub, 'small', 'slate', 'Sous-titre'));
+  const acts = F('Actions', 'HORIZONTAL', { gap: 10, align: 'CENTER' }); add(tb, acts);
+  return { acts, crumb };
+}
+// Deux colonnes : principale (remplit) et latérale (largeur fixe)
+function twoCols(m, w) {
+  const r = F('Colonnes', 'HORIZONTAL', { gap: 20, align: 'MIN' }); add(m, r, 'FILL');
+  const a = F('Principale', 'VERTICAL', { gap: 20 }); add(r, a, 'FILL');
+  const b = F('Latérale', 'VERTICAL', { gap: 20 }); add(r, b); fixW(b, w || 340);
+  return [a, b];
+}
+// Indicateurs en haut d'écran
+async function kpiRow(m, list) {
+  const kr = F('KPI', 'HORIZONTAL', { gap: 16 }); add(m, kr, 'FILL');
+  for (const [l, v, d, tone] of list) {
+    const k = F(l, 'VERTICAL', { gap: 8, pad: [16, 18], r: 12 }); add(kr, k, 'FILL'); await fill(k, 'white'); await stroke(k, 'line', 1); await effect(k, 'card');
+    add(k, await txt(l, 'label', 'slate', 'Libellé'), 'FILL');
+    const vr = F('Valeur', 'HORIZONTAL', { gap: 10, align: 'CENTER' }); add(k, vr, 'FILL');
+    const vt = await txt(v, 'price', 'ink', 'Valeur'); vt.fontSize = 24; add(vr, vt);
+    if (d) { const dl = F('Évolution', 'HORIZONTAL', { pad: [3, 7], r: 999 }); await fill(dl, tone === 'bad' ? 'errBg' : tone === 'neutral' ? 'track' : 'okBg'); add(vr, dl); add(dl, await txt(d, 'caption', tone === 'bad' ? 'err' : tone === 'neutral' ? 'slate' : 'ok', 'Texte')); }
+  }
+  return kr;
+}
 // D08 Back-office (en anglais, comme demandé par le cahier)
 {
   // Composant : ligne de tableau avec survol
@@ -1858,26 +2242,8 @@ async function doneStep(parent, title, detail) {
   const KB = textProps(set, ['Order', 'Customer', 'Product', 'Amount', 'Date']);
   await on(variant(set, { Survol: 'Non' }), HOVER, chg(variant(set, { Survol: 'Oui' }), TR.smart(0.12)));
 
-  // Écran
-  const s = F('D08 · Back-office · Dashboard', 'HORIZONTAL', {}); DP.appendChild(s);
-  s.resize(1440, 900); s.primaryAxisSizingMode = 'FIXED'; s.counterAxisSizingMode = 'AUTO'; try { s.minHeight = 900; } catch (e) {}
-  s.x = DX; s.y = 0; DX += 1600; await fill(s, 'mist'); s.clipsContent = true;
-  const sb = F('Sidebar', 'VERTICAL', { gap: 4, pad: [24, 16] }); add(s, sb); fixW(sb, 248); sb.layoutSizingVertical = 'FILL'; await fill(sb, 'night');
-  const lg = F('Marque', 'HORIZONTAL', { gap: 8, align: 'CENTER', pad: [0, 8, 24, 8] }); add(sb, lg, 'FILL');
-  add(lg, COMP.logoDark.createInstance());
-  const tag = F('Admin', 'HORIZONTAL', { pad: [3, 6], r: 4 }); await fill(tag, 'night2'); add(lg, tag); add(tag, await txt('Admin', 'label', 'amber', 'Libellé'));
-  for (const [t, on_] of [['Dashboard', true], ['Products', false], ['Orders', false], ['Customers', false], ['Subscriptions', false], ['Messages', false], ['Settings', false]]) {
-    const it = F(t, 'HORIZONTAL', { gap: 10, pad: [10, 12], r: 8, align: 'CENTER' }); add(sb, it, 'FILL'); if (on_) await fill(it, 'night2');
-    const mk = rect('Repère', 3, 16, 2); await fill(mk, on_ ? 'amber' : 'night'); add(it, mk);
-    add(it, await txt(t, on_ ? 'bold' : 'medium', on_ ? 'white' : 'onDark', 'Libellé'), 'FILL');
-    if (t === 'Messages') { const n = F('Compteur', 'HORIZONTAL', { pad: [1, 6], r: 9 }); await fill(n, 'amber'); add(it, n); add(n, await txt('3', 'caption', 'night', 'Nombre')); }
-  }
-  grow(sb).layoutSizingVertical = 'FILL';
-  const me = F('Utilisateur', 'HORIZONTAL', { gap: 10, align: 'CENTER', pad: [14, 8, 0, 8] }); add(sb, me, 'FILL'); await stroke(me, 'night2', 1, [1, 0, 0, 0]);
-  const av = F('Avatar', 'HORIZONTAL', { r: 16, align: 'CENTER', justify: 'CENTER' }); fixWH(av, 32, 32); await fill(av, 'tealLight'); add(av, await txt('RD', 'bold', 'night', 'Initiales')); add(me, av);
-  const mt = F('Nom', 'VERTICAL', { gap: 0 }); add(me, mt, 'FILL'); add(mt, await txt('Rémi D.', 'bold', 'white', 'Nom')); add(mt, await txt('Administrator', 'caption', 'onDark', 'Rôle'));
-
-  const m = F('Main', 'VERTICAL', { gap: 24, pad: [24, 32, 40, 32] }); add(s, m, 'FILL');
+  // Écran (gabarit partagé du back-office)
+  const { s, m } = await boShell('D08 · Back-office · Dashboard', 'dash');
   const tb = F('Barre', 'HORIZONTAL', { gap: 12, align: 'CENTER' }); add(m, tb, 'FILL');
   const tt = F('Titre', 'VERTICAL', { gap: 2 }); add(tb, tt, 'FILL');
   add(tt, await txt('Dashboard', 'h1', 'ink', 'Titre')); add(tt, await txt('Monday 30 November 2026 · data refreshed 2 min ago', 'small', 'slate', 'Sous-titre'));
@@ -1943,7 +2309,530 @@ async function doneStep(parent, title, detail) {
   }
   D.bo = s;
 }
-DP.flowStartingPoints = [{ nodeId: D.home.id, name: 'Site desktop' }, { nodeId: D.checkout.id, name: 'Paiement desktop' }, { nodeId: D.bo.id, name: 'Back-office' }];
+// ---------------------------------------------------------------------------
+// v0.3 · Back-office : écrans de gestion (UC20 à UC26)
+// ---------------------------------------------------------------------------
+const BOS = { dash: D.bo };
+// D09 Connexion avec double authentification (UC20)
+{
+  const s = F('D09 · Back-office · Connexion 2FA', 'HORIZONTAL', {}); DP.appendChild(s);
+  s.resize(1440, 900); s.primaryAxisSizingMode = 'FIXED'; s.counterAxisSizingMode = 'FIXED'; s.clipsContent = true; await fill(s, 'mist');
+  const l = F('Présentation', 'VERTICAL', { pad: [48, 64], clip: true }); add(s, l, 'FILL', 'FILL'); await fill(l, 'night');
+  l.primaryAxisAlignItems = 'SPACE_BETWEEN';
+  const bgp = pic('Radar', 'radar', 760, 570); absolute(l, bgp, 0, 330); bgp.opacity = 0.6;
+  const lg = F('Marque', 'HORIZONTAL', { gap: 8, align: 'CENTER' }); add(l, lg);
+  add(lg, COMP.logoDark.createInstance());
+  const tg = F('Admin', 'HORIZONTAL', { pad: [3, 6], r: 4 }); await fill(tg, 'night2'); add(lg, tg); add(tg, await txt('Admin', 'label', 'amber', 'Libellé'));
+  const cp = F('Message', 'VERTICAL', { gap: 16 }); add(l, cp);
+  const h = await txt('Back-office reserved for the Sentivo team', 'display', 'white', 'Titre'); add(cp, h); h.resize(460, h.height); h.textAutoResize = 'HEIGHT';
+  const p = await txt('Every sign-in is logged with its IP address and device. Sessions close after 30 minutes without activity.', 'body', 'onDark', 'Texte'); add(cp, p); p.resize(440, p.height); p.textAutoResize = 'HEIGHT';
+  add(l, await txt('admin.sentivo.com · v1.0', 'caption', 'onDark', 'Version'));
+  const r = F('Connexion', 'VERTICAL', { align: 'CENTER', justify: 'CENTER' }); add(s, r, 'FILL', 'FILL');
+  const c = F('Carte', 'VERTICAL', { gap: 18, pad: [32, 32], r: 16 }); add(r, c); fixW(c, 440); await fill(c, 'white'); await stroke(c, 'line', 1); await effect(c, 'hover');
+  const st = F('Étapes', 'HORIZONTAL', { gap: 6 }); add(c, st, 'FILL');
+  for (const [t, k] of [['Password', 'teal'], ['Second factor', 'amber']]) {
+    const e = F(t, 'VERTICAL', { gap: 6 }); add(st, e, 'FILL');
+    const b = rect('Barre', 10, 4, 2); await fill(b, k); add(e, b, 'FILL');
+    add(e, await txt(t, k === 'amber' ? 'bold' : 'caption', k === 'amber' ? 'ink' : 'slate', 'Libellé'));
+  }
+  add(c, await txt('Two-step verification', 'h1', 'ink', 'Titre'), 'FILL');
+  add(c, await txt('Enter the 6-digit code from your authenticator app for thomas@sentivo.com.', 'small', 'slate', 'Intro'), 'FILL');
+  const otp = F('Code', 'HORIZONTAL', { gap: 8 }); add(c, otp, 'FILL');
+  for (const [i, d] of ['3', '0', '7', '', '', ''].entries()) {
+    const k = F('Chiffre ' + (i + 1), 'HORIZONTAL', { r: 8, align: 'CENTER', justify: 'CENTER' }); add(otp, k, 'FILL'); k.resize(k.width, 56); k.layoutSizingVertical = 'FIXED';
+    await fill(k, 'white'); await stroke(k, i === 3 ? 'teal' : 'line', i === 3 ? 2 : 1.5); if (i === 3) await effect(k, 'focus');
+    if (d) add(k, await txt(d, 'h2', 'ink', 'Chiffre'));
+  }
+  add(c, checkbox('Trust this browser for 12 hours', true));
+  const vb = await button('Verify'); add(c, vb, 'FILL'); BOS.loginBtn = vb;
+  const orr = F('Ou', 'HORIZONTAL', { gap: 10, align: 'CENTER' }); add(c, orr, 'FILL');
+  const l1 = rect('Filet', 10, 1); await fill(l1, 'line'); add(orr, l1, 'FILL'); add(orr, await txt('or', 'label', 'slate', 'Ou')); const l2 = rect('Filet', 10, 1); await fill(l2, 'line'); add(orr, l2, 'FILL');
+  const key = F('Clé de sécurité', 'HORIZONTAL', { gap: 10, pad: [12, 14], r: 6, align: 'CENTER' }); add(c, key, 'FILL'); await stroke(key, 'line', 1.5);
+  const ki = F('Pictogramme', 'HORIZONTAL', { r: 6, align: 'CENTER', justify: 'CENTER' }); fixWH(ki, 30, 30); await fill(ki, 'teal50'); const kl = COMP.i_lock.createInstance(); kl.rescale(0.75); add(ki, kl); add(key, ki);
+  add(key, await txt('Use a security key (FIDO2)', 'medium', 'ink', 'Libellé'), 'FILL');
+  const kc = COMP.i_chevron.createInstance(); kc.rescale(0.75); kc.rotation = 90; add(key, kc);
+  const nt = await txt('Lost your device? Another administrator can reset your second factor. No SMS codes.', 'caption', 'slate', 'Aide'); nt.textAlignHorizontal = 'CENTER'; add(c, nt, 'FILL');
+  BOS.login = s;
+}
+// D10 Produits (liste triable, sélection multiple)
+{
+  const { s, m } = await boShell('D10 · Back-office · Products', 'prod'); BOS.prod = s;
+  const { acts } = await boTop(m, 'Products', { sub: '15 products in 4 categories · sorted by display priority' });
+  const sf = F('Recherche', 'HORIZONTAL', { gap: 8, pad: [9, 12], r: 6, align: 'CENTER' }); await fill(sf, 'white'); await stroke(sf, 'line', 1.5); add(acts, sf); fixW(sf, 260);
+  const si = COMP.i_search.createInstance(); si.rescale(0.7); add(sf, si); add(sf, await txt('Search products', 'small', 'slate', 'Indication'));
+  const nb = await button('+ New product'); add(acts, nb); BOS.newBtn = nb;
+  const bulk = F('Actions groupées', 'HORIZONTAL', { gap: 12, pad: [8, 12], r: 8, align: 'CENTER' }); add(m, bulk, 'FILL'); await fill(bulk, 'night');
+  add(bulk, await txt('2 selected', 'bold', 'white', 'Sélection'));
+  for (const t of ['Set status ▾', 'Export CSV']) { const b = F(t, 'HORIZONTAL', { pad: [7, 10], r: 6 }); await fill(b, 'white'); add(bulk, b); add(b, await txt(t, 'medium', 'teal', 'Libellé')); }
+  const del = F('Delete…', 'HORIZONTAL', { pad: [7, 10], r: 6 }); await fill(del, 'err'); add(bulk, del); add(del, await txt('Delete…', 'medium', 'white', 'Libellé'));
+  grow(bulk); add(bulk, await txt('A confirmation will be asked before deleting.', 'caption', 'onDark', 'Aide'));
+  const PR = [['1', 'Sentivo EDR Pro', 'EDR', 'Per device · M/Y', '8,90 €', '412', 'Disponible', 'Available', '28/11/2026', true],
+    ['2', 'Sentivo XDR Enterprise', 'XDR', 'Per user · M/Y', '14,90 €', '138', 'Disponible', 'Available', '25/11/2026', true],
+    ['3', 'Sentivo SOC 24/7', 'SOC', 'Flat fee · M/Y', '890,00 €', '57', 'Disponible', 'Available', '20/11/2026'],
+    ['—', 'Sentivo EDR Essentials', 'EDR', 'Per device · M/Y', '4,90 €', '689', 'Disponible', 'Available', '02/11/2026'],
+    ['—', 'Sentivo EDR + MDR', 'EDR', 'Per device · M/Y', '15,90 €', '24', 'Maintenance', 'Maintenance', '30/11/2026'],
+    ['—', 'Sentivo EDR Mobile', 'EDR', 'Per device · M', '3,20 €', '0', 'Indisponible', 'Unavailable', '12/10/2026']];
+  const CK = { SOC: 'cSoc', EDR: 'cEdr', XDR: 'cXdr', Cloud: 'cCloud' };
+  const rows = PR.map(r => [async () => cbox(!!r[9]), r[0], r[1], async () => { const f = F('Catégorie', 'HORIZONTAL', { gap: 6, align: 'CENTER' }); add(f, await swatch(CK[r[2]], 8)); add(f, await txt(r[2], 'small', 'ink', 'Nom')); return f; }, r[3], r[4], r[5], async () => badge(r[6], r[7]), r[8]]);
+  const { rows: rr } = await boTable(m, [['☐', 18], ['Priority ↓', 80], ['Product', 0], ['Category', 100], ['Pricing model', 150], ['Price', 90, 'MAX'], ['Active subs', 100, 'MAX'], ['Status', 120], ['Updated', 96]], rows,
+    { styles: [null, 'priceS', 'bold', null, 'small', 'priceS', 'priceS', null, 'small'], colors: [null, 'slate'], selected: [0, 1] });
+  BOS.rowMobile = rr[5];
+  const ft = F('Pagination', 'HORIZONTAL', { align: 'CENTER' }); add(m, ft, 'FILL');
+  add(ft, await txt('6 of 15 products', 'small', 'slate', 'Total')); grow(ft); add(ft, await selectBox('25 per page'));
+}
+// D11 Nouveau produit (formulaire de création)
+{
+  const { s, m } = await boShell('D11 · Back-office · New product', 'prod'); BOS.newp = s;
+  const { acts, crumb } = await boTop(m, 'New product', { crumb: ['Products', 'New product'] }); BOS.newCrumb = crumb;
+  const cancel = await button('Cancel', 'Fantôme'); add(acts, cancel); await back(cancel);
+  add(acts, await button('Save as draft', 'Secondaire')); add(acts, await button('Publish'));
+  add(m, alertBox('Attention', 'English description missing. You can publish now: the English site will show the French text until it is translated.'), 'FILL');
+  const [a, b] = twoCols(m, 340);
+  const g = await boCard(a, 'General');
+  add(g, field('Product name *', 'Sentivo EDR Business', '', 'Focus'), 'FILL');
+  const g2 = F('Ligne', 'HORIZONTAL', { gap: 16 }); add(g, g2, 'FILL');
+  add(g2, field('Category *', 'EDR  ▾', ''), 'FILL'); add(g2, field('URL', 'sentivo.com/fr/edr/edr-business', 'Generated from the name, editable.'), 'FILL');
+  const d = await boCard(a, 'Description', 'Shown on the product page and in search results');
+  await langTabs(d, [['FR', true, true], ['EN', false, false]]);
+  await editor(d, 'Protection des postes et serveurs pour les PME de 50 à 500 salariés. Détection comportementale, isolement d’un poste en un clic et restauration après rançongiciel, pilotés depuis une console unique.', ['Short summary: first 160 characters', '214 / 2 000']);
+  const tf = await boCard(a, 'Technical features', 'Closed list, used by search filters');
+  const tw = F('Étiquettes', 'HORIZONTAL', { gap: 8 }); add(tf, tw, 'FILL'); tw.layoutWrap = 'WRAP'; tw.counterAxisSpacing = 8;
+  for (const t of ['Windows', 'macOS', 'Linux', 'Ransomware rollback', 'Device isolation']) add(tw, tag(t));
+  await addTag(tw, '+ Add from list');
+  const pr = await boCard(a, 'Pricing', 'Prices excl. VAT, in euros');
+  const pm = F('Modèle', 'HORIZONTAL', { gap: 10 }); add(pr, pm, 'FILL');
+  for (const [l, dd, on_] of [['Per device', 'Endpoints, servers', true], ['Per user', 'Mailboxes, accounts'], ['Flat fee', 'SOC, services']]) add(pm, radioOpt(l, dd, on_), 'FILL');
+  const pf = F('Prix', 'HORIZONTAL', { gap: 16 }); add(pr, pf, 'FILL');
+  add(pf, field('Monthly price / device *', '6,50 €', ''), 'FILL'); add(pf, field('Annual discount', '15 %', ''), 'FILL'); add(pf, field('Quantity', '5 – 1 000 devices', 'Above: quote request'), 'FILL');
+  const calc = F('Calcul', 'HORIZONTAL', { pad: [10, 12], r: 6, align: 'CENTER' }); add(pr, calc, 'FILL'); await fill(calc, 'mist'); await stroke(calc, 'line', 1);
+  add(calc, await txt('Yearly price on the site', 'small', 'slate', 'Libellé')); grow(calc); add(calc, await txt('5,53 € / device / month, i.e. 66,30 € / year', 'priceS', 'ink', 'Valeur'));
+  const im = await boCard(a, 'Images', '1600 × 1000 px · PNG, JPG or WebP · 2 MB max');
+  const ir = F('Vignettes', 'HORIZONTAL', { gap: 12 }); add(im, ir, 'FILL');
+  const cov = F('Couverture', null, { r: 8, clip: true }); cov.resize(150, 94); add(ir, cov); const cp1 = pic('Visuel', 'dash', 150, 94); cov.appendChild(cp1);
+  const cb = F('Badge', 'HORIZONTAL', { pad: [3, 5], r: 3 }); await fill(cb, 'amber'); cov.appendChild(cb); cb.x = 6; cb.y = 6; add(cb, await txt('Cover', 'label', 'night', 'Libellé'));
+  add(ir, pic('Visuel 2', 'shieldgrid', 150, 94, 8));
+  for (const [t1, t2] of [['Drop images', 'or browse'], ['Alt text', 'required for each image']]) {
+    const dz = F(t1, 'VERTICAL', { gap: 2, r: 8, align: 'CENTER', justify: 'CENTER' }); fixWH(dz, 150, 94); await fill(dz, 'mist'); await stroke(dz, 'line', 1.5); try { dz.dashPattern = [4, 3]; } catch (e) {} add(ir, dz);
+    add(dz, await txt(t1, 'bold', t1 === 'Drop images' ? 'teal' : 'slate', 'Titre')); add(dz, await txt(t2, 'caption', 'slate', 'Aide'));
+  }
+  const av = await boCard(b, 'Availability');
+  for (const [l, dd, on_] of [['Available', 'Can be bought right away', true], ['Maintenance', 'Shown, purchase button disabled'], ['Unavailable', 'Shown at the end of lists']]) add(av, radioOpt(l, dd, on_), 'FILL');
+  const ds = await boCard(b, 'Display');
+  add(ds, field('Priority', '4', '1 shows first. Empty: sorted by availability, after prioritised products.'), 'FILL');
+  for (const [l, on_] of [['Show in “Top products”', false], ['Free trial, 30 days', true]]) { const r = F(l, 'HORIZONTAL', { align: 'CENTER' }); add(ds, r, 'FILL'); add(r, await txt(l, 'small', 'ink', 'Libellé')); grow(r); add(r, toggle(on_)); }
+  const ck = await boCard(b, 'Before publishing');
+  for (const [l, ok] of [['Name and category', true], ['French description', true], ['English description', false], ['Monthly price', true], ['Cover image with alt text', true]]) {
+    const r = F(l, 'HORIZONTAL', { gap: 8, align: 'CENTER' }); add(ck, r, 'FILL');
+    const o = figma.createEllipse(); o.name = ok ? 'Fait' : 'À faire'; o.resize(14, 14); if (ok) await fill(o, 'ok'); else { await fill(o, 'white'); await stroke(o, 'slate', 1.5); } add(r, o);
+    add(r, await txt(l, 'small', ok ? 'ok' : 'slate', 'Libellé'));
+  }
+}
+// D12 Modifier un produit, puis D12b confirmation de suppression (superposition)
+{
+  const { s, m } = await boShell('D12 · Back-office · Edit product', 'prod'); BOS.edit = s;
+  const { acts, crumb } = await boTop(m, 'Sentivo EDR Mobile', { crumb: ['Products', 'Sentivo EDR Mobile'], badge: ['Indisponible', 'Unavailable'] }); BOS.editCrumb = crumb;
+  add(acts, await button('View on site ↗', 'Secondaire')); add(acts, await button('Save changes'));
+  const [a, b] = twoCols(m, 340);
+  const g = await boCard(a, 'General');
+  add(g, field('Product name *', 'Sentivo EDR Mobile', ''), 'FILL');
+  const g2 = F('Ligne', 'HORIZONTAL', { gap: 16 }); add(g, g2, 'FILL');
+  add(g2, field('Category *', 'EDR  ▾', ''), 'FILL'); add(g2, field('URL', 'sentivo.com/fr/edr/edr-mobile', ''), 'FILL');
+  const d = await boCard(a, 'Description');
+  await langTabs(d, [['FR', true, true], ['EN', false, true]]);
+  await editor(d, 'Protection des smartphones et tablettes de l’entreprise (Android et iOS) contre le phishing et les applications malveillantes.');
+  const pr = await boCard(a, 'Pricing');
+  const pf = F('Prix', 'HORIZONTAL', { gap: 16 }); add(pr, pf, 'FILL');
+  add(pf, field('Monthly price / device', '3,20 €', ''), 'FILL'); add(pf, field('Annual discount', '— %', ''), 'FILL'); add(pf, field('Quantity', '5 – 500 devices', ''), 'FILL');
+  const ac = await boCard(b, 'Activity');
+  await kvList(ac, [['Active subscriptions', '0', true], ['Created', '04/03/2026'], ['Last change', '12/10/2026, Thomas']]);
+  const dz = await boCard(b, 'Danger zone'); await fill(dz, 'errBg', 0.35); await stroke(dz, 'err', 1);
+  const dzt = dz.findOne(n => n.name === 'Titre'); await fill(dzt, 'err');
+  add(dz, await txt('Products with active subscriptions can only be withdrawn from sale.', 'small', 'slate', 'Aide'), 'FILL');
+  const dr = F('Actions', 'HORIZONTAL', { gap: 8 }); add(dz, dr, 'FILL');
+  add(dr, await dangerBtn('Withdraw from sale')); const delB = await dangerBtn('Delete…'); add(dr, delB); BOS.delBtn = delB;
+  // Superposition
+  const o = F('D12b · Back-office · Delete confirmation (overlay)', 'VERTICAL', { align: 'CENTER', justify: 'CENTER' }); DP.appendChild(o);
+  o.resize(1440, 900); o.primaryAxisSizingMode = 'FIXED'; o.counterAxisSizingMode = 'FIXED'; o.clipsContent = true; await fill(o, 'night', 0.55);
+  const md = F('Fenêtre', 'VERTICAL', { r: 14, clip: true }); add(o, md); fixW(md, 480); await fill(md, 'white'); await effect(md, 'hover');
+  const mh = F('En-tête', 'HORIZONTAL', { gap: 14, pad: [24, 24, 8, 24], align: 'CENTER' }); add(md, mh, 'FILL');
+  const ic = F('Pictogramme', 'HORIZONTAL', { r: 20, align: 'CENTER', justify: 'CENTER' }); fixWH(ic, 40, 40); await fill(ic, 'errBg'); add(ic, await txt('!', 'h2', 'err', 'Signe')); add(mh, ic);
+  add(mh, await txt('Delete “Sentivo EDR Mobile”?', 'h2', 'ink', 'Titre'), 'FILL');
+  const mb = F('Contenu', 'VERTICAL', { gap: 12, pad: [8, 24, 20, 78] }); add(md, mb, 'FILL');
+  add(mb, await txt('This product will disappear from the site, search results and the catalogue. This cannot be undone.', 'small', 'ink', 'Texte'), 'FILL');
+  for (const t of ['0 active subscriptions, so no customer is affected.', 'Past orders and invoices are kept for 10 years.']) {
+    const r = F('Puce', 'HORIZONTAL', { gap: 8, align: 'CENTER' }); add(mb, r, 'FILL'); const dt = figma.createEllipse(); dt.name = 'Puce'; dt.resize(5, 5); await fill(dt, 'slate'); add(r, dt); add(r, await txt(t, 'caption', 'ink', 'Texte'), 'FILL');
+  }
+  add(mb, field('Type EDR Mobile to confirm', 'EDR Mobile', '', 'Focus'), 'FILL');
+  const mf = F('Pied', 'HORIZONTAL', { gap: 8, pad: [14, 24], justify: 'MAX', align: 'CENTER' }); add(md, mf, 'FILL'); await fill(mf, 'mist'); await stroke(mf, 'line', 1, [1, 0, 0, 0]);
+  const cn = await button('Cancel', 'Secondaire'); add(mf, cn); await close(cn);
+  const dl = await dangerBtn('Delete product', true); add(mf, dl); BOS.confirmDel = dl;
+  BOS.overlay = o;
+}
+// D13 Contenus de l'accueil (UC22)
+{
+  const { s, m } = await boShell('D13 · Back-office · Homepage', 'home'); BOS.home = s;
+  const { acts } = await boTop(m, 'Homepage', { sub: 'Last published 28/11/2026 at 17:05 by Thomas' });
+  const ch = F('Modifications', 'HORIZONTAL', { gap: 6, align: 'CENTER' }); add(acts, ch);
+  const dm = rect('Repère', 7, 7, 1); dm.rotation = 45; await fill(dm, 'warn'); add(ch, dm); add(ch, await txt('2 unpublished changes', 'medium', 'warn', 'Libellé'));
+  add(acts, await button('Preview', 'Secondaire')); add(acts, await button('Publish'));
+  const [a, b] = twoCols(m, 380);
+  const car = await boCard(a, 'Carousel', '3 slides max · drag to reorder');
+  const SL = [['dash', 'Une seule console pour vos postes, votre cloud et vos e-mails', '/fr/xdr/xdr-enterprise', 'Always on · FR + EN', true, true],
+    ['radar', 'Un analyste SOC sur votre alerte en moins de 15 minutes', '/fr/soc/soc-24-7', 'From 01/12 to 31/12/2026', true],
+    ['shieldgrid', 'EDR Pro : −15 % en formule annuelle', '/fr/edr/edr-pro', 'Paused · English text missing', false]];
+  for (let i = 0; i < SL.length; i++) {
+    const [img, t, l, w, on_, drag] = SL[i];
+    const r = F('Diapositive ' + (i + 1), 'HORIZONTAL', { gap: 14, pad: [10, 14, 10, 10], r: 10, align: 'CENTER' }); add(car, r, 'FILL'); await fill(r, 'white'); await stroke(r, drag ? 'teal' : 'line', drag ? 1.5 : 1);
+    if (drag) await effect(r, 'hover');
+    add(r, await grip()); add(r, await txt(String(i + 1), 'priceS', 'slate', 'Ordre'));
+    add(r, pic('Vignette', img, 120, 68, 6));
+    const tx = F('Textes', 'VERTICAL', { gap: 3 }); add(r, tx, 'FILL');
+    add(tx, await txt(t, 'bold', 'ink', 'Titre'), 'FILL'); add(tx, await txt('→ ' + l, 'caption', 'teal', 'Lien')); add(tx, await txt(w, 'caption', 'slate', 'Diffusion'));
+    add(r, toggle(on_)); add(r, await txt('Edit', 'medium', 'teal', 'Modifier'));
+  }
+  add(car, await txt('3 of 3 slides. Recommended image: 1920 × 720 px, text kept in the left half.', 'caption', 'slate', 'Aide'), 'FILL');
+  const fx = await boCard(a, 'Fixed text', 'Under the carousel');
+  await langTabs(fx, [['FR', true, true], ['EN', false, true]]);
+  add(fx, field('Title', 'La cybersécurité de niveau SOC, sans équipe dédiée.', '52 / 120 characters', 'Focus'), 'FILL');
+  add(fx, field('Text', 'Choisissez votre protection, activez-la en ligne et pilotez vos licences depuis votre espace client.', ''), 'FILL');
+  const two = F('Listes', 'HORIZONTAL', { gap: 20, align: 'MIN' }); add(a, two, 'FILL');
+  const co = await boCard(two, 'Categories order');
+  const cl = F('Liste', 'VERTICAL', { r: 8, clip: true }); add(co, cl, 'FILL'); await stroke(cl, 'line', 1);
+  for (const [n, k, c] of [['SOC', 'cSoc', '3 products'], ['EDR', 'cEdr', '5 products'], ['XDR', 'cXdr', '2 products'], ['Cloud', 'cCloud', '3 products']]) {
+    const r = F(n, 'HORIZONTAL', { gap: 10, pad: [10, 12], align: 'CENTER' }); add(cl, r, 'FILL'); await stroke(r, 'line', 1, [n === 'SOC' ? 0 : 1, 0, 0, 0]);
+    add(r, await grip()); add(r, await swatch(k)); add(r, await txt(n, 'medium', 'ink', 'Nom')); grow(r); add(r, await txt(c, 'caption', 'slate', 'Nombre'));
+  }
+  add(co, await txt('Name and picture of each category: Categories.', 'caption', 'slate', 'Aide'), 'FILL');
+  const tp = await boCard(two, 'Top products', '4 to 8');
+  const tl = F('Liste', 'VERTICAL', { r: 8, clip: true }); add(tp, tl, 'FILL'); await stroke(tl, 'line', 1);
+  for (const [n, c, st] of [['EDR Pro', 'EDR'], ['SOC 24/7', 'SOC'], ['XDR Enterprise', 'XDR'], ['Cloud Guard', 'Cloud']]) {
+    const r = F(n, 'HORIZONTAL', { gap: 10, pad: [10, 12], align: 'CENTER' }); add(tl, r, 'FILL'); await stroke(r, 'line', 1, [n === 'EDR Pro' ? 0 : 1, 0, 0, 0]);
+    add(r, await grip()); add(r, await txt(n, 'medium', 'ink', 'Nom')); grow(r);
+    if (st) add(r, badge('Maintenance', 'Maintenance')); else add(r, await txt(c, 'label', 'slate', 'Catégorie'));
+    add(r, await txt('×', 'medium', 'slate', 'Retirer'));
+  }
+  const at = await txt('+ Add a product', 'medium', 'teal', 'Lien'); at.textDecoration = 'UNDERLINE'; add(tp, at);
+  // Aperçu en direct
+  const pv = F('Aperçu', 'VERTICAL', { r: 12, clip: true }); add(b, pv, 'FILL'); await fill(pv, 'mist'); await stroke(pv, 'line', 1); await effect(pv, 'card');
+  const ph = F('En-tête', 'HORIZONTAL', { pad: [8, 12], align: 'CENTER' }); add(pv, ph, 'FILL'); await fill(ph, 'white'); await stroke(ph, 'line', 1, [0, 0, 1, 0]);
+  add(ph, await txt('Live preview · mobile', 'label', 'slate', 'Titre')); grow(ph); add(ph, await txt('FR ▾', 'label', 'ink', 'Langue'));
+  const pb = F('Contenu', 'VERTICAL', { gap: 12, pad: [12, 12] }); add(pv, pb, 'FILL');
+  const hero = F('Héros', 'VERTICAL', { r: 10, clip: true }); add(pb, hero, 'FILL'); await fill(hero, 'night');
+  add(hero, pic('Visuel', 'dash', 354, 200));
+  const hc = F('Texte', 'VERTICAL', { gap: 8, pad: [14, 14, 16, 14] }); add(hero, hc, 'FILL');
+  add(hc, await txt('Nouveau · XDR Enterprise', 'label', 'amber', 'Accroche'));
+  add(hc, await txt('Une seule console pour vos postes, votre cloud et vos e-mails', 'h2', 'white', 'Titre'), 'FILL');
+  add(hc, await txt('Corrélation automatique des alertes et réponse en moins de 15 minutes.', 'caption', 'onDark', 'Texte'), 'FILL');
+  add(hc, await button('Découvrir', 'Accent'));
+  const dots = F('Points', 'HORIZONTAL', { gap: 6, justify: 'CENTER' }); add(pb, dots, 'FILL');
+  for (let i = 0; i < 3; i++) { const d = rect('Point ' + (i + 1), i === 0 ? 24 : 16, 4, 2); await fill(d, i === 0 ? 'teal' : 'line'); add(dots, d); }
+  add(pb, await txt('La cybersécurité de niveau SOC, sans équipe dédiée.', 'bold', 'ink', 'Titre fixe'), 'FILL');
+  add(pb, await txt('Choisissez votre protection, activez-la en ligne et pilotez vos licences depuis votre espace client.', 'caption', 'slate', 'Texte fixe'), 'FILL');
+  add(b, alertBox('Info', 'Products in maintenance stay in Top products, but their button is disabled on the site.'), 'FILL');
+}
+// D14 Commandes (UC24)
+const ORDERS = [
+  ['SNT-2026-01482', '30/11/2026', '10:42', 'Exemple Industrie SAS', 'Claire Martin', 'EDR Pro, SOC 24/7', 'Visa ••1881', '5 432,00 €', 'Disponible', 'Paid'],
+  ['SNT-2026-01481', '30/11/2026', '09:15', 'Laboratoires Morel', 'Karim Benali', 'XDR Enterprise × 120', 'SEPA ••0412', '1 788,00 €', 'Disponible', 'Paid'],
+  ['SNT-2026-01480', '29/11/2026', '18:03', 'Transports Barbier', 'Julie Barbier', 'EDR Essentials × 12', 'SEPA ••7730', '588,00 €', 'Maintenance', 'Pending'],
+  ['SNT-2026-01479', '29/11/2026', '14:27', 'Mairie de Vénissieux', 'Paul Girard', 'Cloud Guard × 300', 'Visa ••0077', '1 260,00 €', 'Disponible', 'Paid'],
+  ['SNT-2026-01478', '28/11/2026', '11:50', 'Atelier Nordique', 'Lena Vogt', 'EDR Pro × 10', 'Amex ••3005', '757,00 €', 'Indisponible', 'Refunded'],
+  ['SNT-2026-01477', '28/11/2026', '08:31', 'Cabinet Leroy', 'Sophie Leroy', 'EDR Essentials × 12', 'Visa ••4242', '588,00 €', 'Indisponible', 'Failed'],
+  ['SNT-2026-01476', '27/11/2026', '16:12', 'Alpes Industrie', 'Karim Benali', 'SOC 24/7', 'SEPA ••1290', '890,00 €', 'Disponible', 'Paid']];
+{
+  const { s, m } = await boShell('D14 · Back-office · Orders', 'ord'); BOS.ord = s;
+  const { acts } = await boTop(m, 'Orders', { sub: 'Amounts excl. VAT · totals incl. VAT in each order' });
+  const sf = F('Recherche', 'HORIZONTAL', { gap: 8, pad: [9, 12], r: 6, align: 'CENTER' }); await fill(sf, 'white'); await stroke(sf, 'line', 1.5); add(acts, sf); fixW(sf, 280);
+  const si = COMP.i_search.createInstance(); si.rescale(0.7); add(sf, si); add(sf, await txt('Order no., company, e-mail', 'small', 'slate', 'Indication'));
+  add(acts, await button('Export CSV', 'Secondaire'));
+  await kpiRow(m, [['Orders · November', '214', '+9 %'], ['Revenue excl. VAT', '61 480 €', '+12 %'], ['Pending SEPA debits', '3', '2 to 5 days', 'neutral'], ['Failed payments', '2', 'Customers notified', 'bad']]);
+  const fr = F('Filtres', 'HORIZONTAL', { gap: 8, align: 'CENTER' }); add(m, fr, 'FILL');
+  for (const [t, on_] of [['All · 214', true], ['Paid', false], ['Pending', false], ['Failed', false], ['Refunded', false]]) add(fr, chip(t, on_));
+  grow(fr);
+  for (const t of ['Category: All', 'Payment: All', 'Last 30 days']) add(fr, await selectBox(t));
+  const rows = ORDERS.map(o => [async () => cbox(false), o[0], [o[1], o[2]], [o[3], o[4]], o[5], o[6], o[7], async () => badge(o[8], o[9])]);
+  const { rows: rr } = await boTable(m, [['☐', 18], ['Order', 150], ['Date ↓', 100], ['Customer', 0], ['Items', 190], ['Payment', 110], ['Excl. VAT', 110, 'MAX'], ['Status', 110]], rows,
+    { styles: [null, 'priceS', 'small', 'bold', 'small', 'small', 'priceS'], colors: [null, 'teal', null, null, null, 'slate'], selected: [0], dense: true });
+  BOS.ordRow = rr[0];
+  const ft = F('Pagination', 'HORIZONTAL', { gap: 4, align: 'CENTER' }); add(m, ft, 'FILL');
+  add(ft, await txt('7 of 214 orders', 'small', 'slate', 'Total')); grow(ft);
+  for (const p of ['‹', '1', '2', '3', '…', '31', '›']) { const b = F('Page ' + p, 'HORIZONTAL', { pad: [5, 9], r: 6, align: 'CENTER', justify: 'CENTER' }); await fill(b, p === '1' ? 'teal' : 'white'); if (p !== '1') await stroke(b, 'line', 1); add(ft, b); add(b, await txt(p, 'priceS', p === '1' ? 'white' : 'ink', 'Numéro')); }
+}
+// D15 Détail d'une commande (UC24)
+{
+  const { s, m } = await boShell('D15 · Back-office · Order detail', 'ord'); BOS.det = s;
+  const { acts, crumb } = await boTop(m, 'Order SNT-2026-01482', { crumb: ['Orders', 'SNT-2026-01482'], badge: ['Disponible', 'Paid'], sub: 'Placed on 30/11/2026 at 10:42 · paid by card' }); BOS.detCrumb = crumb;
+  add(acts, await button('Resend invoice', 'Secondaire')); add(acts, await button('Invoice PDF', 'Secondaire')); add(acts, await button('Refund in Stripe ↗'));
+  const [a, b] = twoCols(m, 360);
+  const it = await boCard(a, 'Items');
+  const lt = F('Lignes', 'VERTICAL', {}); add(it, lt, 'FILL');
+  const LC = [['Product', 0], ['Billing', 130], ['Qty', 50, 'MAX'], ['Unit / month', 110, 'MAX'], ['Excl. VAT', 110, 'MAX']];
+  const LR = [[['Sentivo EDR Pro', 'EDR · per device'], 'Yearly, −15 %', '50', '7,57 €', '4 542,00 €'], [['Sentivo SOC 24/7', 'SOC · flat fee'], 'Monthly', '1', '890,00 €', '890,00 €']];
+  for (let r = -1; r < LR.length; r++) {
+    const rw = F('Ligne', 'HORIZONTAL', { gap: 16, pad: [10, 0], align: 'CENTER' }); add(lt, rw, 'FILL'); await stroke(rw, 'line', 1, [0, 0, 1, 0]);
+    for (let i = 0; i < LC.length; i++) {
+      const c = F(LC[i][0], 'VERTICAL', { gap: 2, align: LC[i][2] === 'MAX' ? 'MAX' : 'MIN' }); add(rw, c, LC[i][1] ? undefined : 'FILL'); if (LC[i][1]) fixW(c, LC[i][1]);
+      if (r < 0) { add(c, await txt(LC[i][0], 'label', 'slate', 'Titre')); continue; }
+      const v = LR[r][i];
+      if (Array.isArray(v)) { add(c, await txt(v[0], 'bold', 'ink', 'Nom')); add(c, await txt(v[1], 'caption', 'slate', 'Détail')); }
+      else add(c, await txt(v, i >= 2 ? 'priceS' : 'small', 'ink', LC[i][0]));
+    }
+  }
+  const tot = F('Totaux', 'VERTICAL', { gap: 8 }); add(it, tot); fixW(tot, 300); it.counterAxisAlignItems = 'MAX';
+  for (const [l, v, g] of [['Total excl. VAT', '5 432,00 €'], ['VAT 20 %', '1 086,40 €'], ['Total incl. VAT', '6 518,40 €', true]]) {
+    const r = F(l, 'HORIZONTAL', { align: 'CENTER', pad: g ? [10, 0, 0, 0] : [0, 0] }); add(tot, r, 'FILL'); if (g) await stroke(r, 'line', 1, [1, 0, 0, 0]);
+    add(r, await txt(l, g ? 'bold' : 'small', 'ink', 'Libellé')); grow(r); const t = await txt(v, 'priceS', 'ink', 'Montant'); if (g) t.fontSize = 18; add(r, t);
+  }
+  const sb = await boCard(a, 'Subscriptions created', 'Changes are made by the customer, refunds in Stripe');
+  const ST = [['sub_48213', 'EDR Pro · 50 devices', '30/11/2027', true], ['sub_48214', 'SOC 24/7', '30/12/2026', true]];
+  const sl = F('Abonnements', 'VERTICAL', {}); add(sb, sl, 'FILL');
+  for (let r = -1; r < ST.length; r++) {
+    const rw = F('Ligne', 'HORIZONTAL', { gap: 16, pad: [10, 0], align: 'CENTER' }); add(sl, rw, 'FILL'); await stroke(rw, 'line', 1, [0, 0, r < ST.length - 1 ? 1 : 0, 0]);
+    const C = [['Subscription', 130], ['Product', 0], ['Next renewal', 120], ['Auto-renew', 100], ['Status', 90]];
+    for (let i = 0; i < C.length; i++) {
+      const c = F(C[i][0], 'HORIZONTAL', { align: 'CENTER' }); add(rw, c, C[i][1] ? undefined : 'FILL'); if (C[i][1]) fixW(c, C[i][1]);
+      if (r < 0) { add(c, await txt(C[i][0], 'label', 'slate', 'Titre')); continue; }
+      if (i === 3) { add(c, toggle(ST[r][3])); continue; }
+      if (i === 4) { add(c, badge('Disponible', 'Active')); continue; }
+      add(c, await txt(ST[r][i], i === 0 ? 'priceS' : 'small', 'ink', C[i][0]));
+    }
+  }
+  const cu = await boCard(b, 'Customer', await txt('Open →', 'medium', 'teal', 'Lien'));
+  const who = F('Client', 'HORIZONTAL', { gap: 12, align: 'CENTER' }); add(cu, who, 'FILL');
+  const av = F('Avatar', 'HORIZONTAL', { r: 20, align: 'CENTER', justify: 'CENTER' }); fixWH(av, 40, 40); await fill(av, 'teal'); add(av, await txt('CM', 'bold', 'white', 'Initiales')); add(who, av);
+  const wn = F('Nom', 'VERTICAL', { gap: 1 }); add(who, wn, 'FILL'); add(wn, await txt('Claire Martin', 'bold', 'ink', 'Nom')); add(wn, await txt('claire.martin@exemple-industrie.fr', 'caption', 'slate', 'E-mail'));
+  await kvList(cu, [['Company', 'Exemple Industrie SAS'], ['SIREN', '812 345 678', true], ['VAT no.', 'FR12 812345678', true], ['Billing address', '14 rue de la Mécanique\n69007 Lyon, France'], ['Customer since', '14/03/2025 · 4 orders']]);
+  const st = await txt('stripe', 'bold', 'cXdr', 'Stripe');
+  const pa = await boCard(b, 'Payment', st);
+  await kvList(pa, [['Method', 'Visa •••• 1881'], ['3-D Secure', badge('Disponible', 'Passed')], ['Payment ID', 'pi_3QF…k2Ld', true], ['Stripe fee', '98,03 €', true]]);
+  const hi = await boCard(b, 'History');
+  const H = [['Order placed', '30/11 · 10:42'], ['Payment accepted', '30/11 · 10:42 · Stripe'], ['Invoice sent', '30/11 · 10:43 · claire.martin@…'], ['Licences created', '30/11 · 10:43 · 50 EDR, 1 SOC'], ['SOC welcome call', 'Planned 01/12 · 14:00', true]];
+  const tl = F('Chronologie', 'VERTICAL', { gap: 0 }); add(hi, tl, 'FILL');
+  for (let i = 0; i < H.length; i++) {
+    const r = F(H[i][0], 'HORIZONTAL', { gap: 12 }); add(tl, r, 'FILL');
+    const rail = F('Repère', 'VERTICAL', { align: 'CENTER' }); add(r, rail); rail.layoutSizingVertical = 'FILL';
+    const d = figma.createEllipse(); d.name = 'Point'; d.resize(10, 10); await fill(d, H[i][2] ? 'line' : 'teal'); add(rail, d);
+    if (i < H.length - 1) { const ln = rect('Trait', 2, 10); await fill(ln, 'line'); add(rail, ln, undefined, 'FILL'); }
+    const tx = F('Texte', 'VERTICAL', { gap: 1, pad: [0, 0, 12, 0] }); add(r, tx, 'FILL');
+    add(tx, await txt(H[i][0], 'bold', 'ink', 'Étape')); add(tx, await txt(H[i][1], 'caption', 'slate', 'Date'));
+  }
+}
+// D16 Demandes de support (UC25)
+{
+  const { s, m } = await boShell('D16 · Back-office · Messages', 'msg'); BOS.msg = s;
+  const { acts } = await boTop(m, 'Messages', { sub: 'Requests from the contact form and the assistant' });
+  for (const [t, on_] of [['Open · 3', true], ['Waiting on customer · 2', false], ['Closed', false]]) add(acts, chip(t, on_));
+  add(acts, await selectBox('Assigned: Anyone'));
+  const ib = F('Boîte de réception', 'HORIZONTAL', { r: 12, clip: true, align: 'MIN' }); add(m, ib, 'FILL'); await fill(ib, 'white'); await stroke(ib, 'line', 1); await effect(ib, 'card');
+  const ls = F('Liste', 'VERTICAL', {}); add(ib, ls); fixW(ls, 380); ls.layoutSizingVertical = 'FILL'; await stroke(ls, 'line', 1, [0, 1, 0, 0]);
+  const sh = F('Recherche', 'HORIZONTAL', { pad: [12, 12] }); add(ls, sh, 'FILL'); await stroke(sh, 'line', 1, [0, 0, 1, 0]);
+  const sf = F('Champ', 'HORIZONTAL', { gap: 8, pad: [8, 10], r: 6, align: 'CENTER' }); add(sh, sf, 'FILL'); await stroke(sf, 'line', 1.5);
+  const si = COMP.i_search.createInstance(); si.rescale(0.6); add(sf, si); add(sf, await txt('Search messages', 'small', 'slate', 'Indication'));
+  const MS = [['Sophie Leroy', '15:12', 'Facture de novembre introuvable', 'Je ne trouve pas la facture de mon abonnement…', 'Assistant', ['Maintenance', 'Open · 2 h'], true, true],
+    ['Karim Benali', '11:40', 'Ajouter 20 postes en cours d’année', 'Bonjour, nous ouvrons un nouveau site à…', 'Contact form', ['Maintenance', 'Open · 5 h'], false, true],
+    ['Lena Vogt', 'Yesterday', 'XDR trial: can we extend by 15 days?', 'Our pilot started late because of the…', 'Contact form', ['Maintenance', 'Open · 1 d']],
+    ['Paul Girard', 'Yesterday', 'Mandat SEPA à mettre à jour', 'Notre trésorerie a changé de banque…', 'Assistant', ['Disponible', 'Waiting on customer']],
+    ['Julie Barbier', '09/12', 'Prélèvement en attente', 'Le prélèvement de la commande 01480…', 'Contact form', ['Disponible', 'Waiting on customer']]];
+  for (const [n, t, sj, ex, src, bd, on_, unread] of MS) {
+    const it = F(n, 'VERTICAL', { gap: 4, pad: [12, 16] }); add(ls, it, 'FILL'); await stroke(it, on_ ? 'teal' : 'line', 1, on_ ? [0, 0, 0, 3] : [0, 0, 1, 0]);
+    if (on_) await fill(it, 'teal50');
+    const l1 = F('Ligne 1', 'HORIZONTAL', { gap: 6, align: 'CENTER' }); add(it, l1, 'FILL');
+    if (unread) { const d = figma.createEllipse(); d.name = 'Non lu'; d.resize(7, 7); await fill(d, 'amber'); add(l1, d); }
+    add(l1, await txt(n, 'bold', 'ink', 'Nom')); grow(l1); add(l1, await txt(t, 'caption', 'slate', 'Heure'));
+    add(it, await txt(sj, 'medium', 'ink', 'Sujet'), 'FILL'); add(it, await txt(ex, 'caption', 'slate', 'Extrait'), 'FILL');
+    const l3 = F('Ligne 3', 'HORIZONTAL', { gap: 6, align: 'CENTER' }); add(it, l3, 'FILL');
+    const sc = F('Source', 'HORIZONTAL', { pad: [3, 6], r: 3 }); add(l3, sc); await fill(sc, src === 'Assistant' ? 'teal50' : 'white'); await stroke(sc, 'line', 1); add(sc, await txt(src, 'label', src === 'Assistant' ? 'tealDark' : 'slate', 'Libellé'));
+    add(l3, badge(bd[0], bd[1]));
+  }
+  const th = F('Conversation', 'VERTICAL', {}); add(ib, th, 'FILL'); th.layoutSizingVertical = 'FILL';
+  const hh = F('En-tête', 'VERTICAL', { gap: 8, pad: [16, 20] }); add(th, hh, 'FILL'); await stroke(hh, 'line', 1, [0, 0, 1, 0]);
+  add(hh, await txt('Facture de novembre introuvable', 'h2', 'ink', 'Sujet'));
+  const mr = F('Infos', 'HORIZONTAL', { gap: 10, align: 'CENTER' }); add(hh, mr, 'FILL');
+  add(mr, await txt('Sophie Leroy · Cabinet Leroy (12 people) · #MSG-0347 · 11/12 at 15:12', 'caption', 'slate', 'Détails')); grow(mr);
+  add(mr, await selectBox('Inès (support)')); add(mr, await selectBox('Open'));
+  const bd = F('Échanges', 'VERTICAL', { gap: 14, pad: [18, 20] }); add(th, bd, 'FILL'); bd.layoutSizingVertical = 'FILL'; await fill(bd, 'mist');
+  const bl = F('Avant le transfert', 'VERTICAL', { gap: 4, pad: [10, 12], r: 8 }); add(bd, bl, 'FILL'); await fill(bl, 'white'); await stroke(bl, 'slate', 1); try { bl.dashPattern = [4, 3]; } catch (e) {}
+  add(bl, await txt('Before the transfer · conversation with the assistant', 'label', 'tealDark', 'Titre'));
+  add(bl, await txt('“Où trouver ma facture ?” → answer “Mes commandes > Facture PDF”, rated not helpful. Customer chose “Parler à un conseiller”.', 'caption', 'slate', 'Résumé'), 'FILL');
+  const mm = F('Message client', 'HORIZONTAL', { gap: 10, align: 'MIN' }); add(bd, mm, 'FILL');
+  const sa = F('Avatar', 'HORIZONTAL', { r: 16, align: 'CENTER', justify: 'CENTER' }); fixWH(sa, 32, 32); await fill(sa, 'amber'); add(sa, await txt('SL', 'bold', 'night', 'Initiales')); add(mm, sa);
+  const bb = F('Bulle', 'VERTICAL', { gap: 6, pad: [12, 14], r: 12 }); add(mm, bb); fixW(bb, 460); bb.topLeftRadius = 2; await fill(bb, 'white'); await stroke(bb, 'line', 1);
+  add(bb, await txt('Bonjour, je ne trouve pas la facture de novembre pour l’EDR Essentials, la ligne n’apparaît pas dans Mes commandes. Mon comptable en a besoin avant vendredi. Merci !', 'small', 'ink', 'Texte'), 'FILL');
+  add(bb, await txt('sophie@cabinet-leroy.fr · from mobile', 'caption', 'slate', 'Origine'));
+  add(bd, alertBox('Info', 'The November payment failed (order SNT-2026-01477, card expired). No invoice was issued.'), 'FILL');
+  const rp = F('Réponse', 'VERTICAL', { gap: 10, pad: [14, 20, 18, 20] }); add(th, rp, 'FILL'); await stroke(rp, 'line', 1, [1, 0, 0, 0]);
+  const bx = F('Zone de saisie', 'VERTICAL', { pad: [12, 14], r: 8 }); add(rp, bx, 'FILL'); await fill(bx, 'white'); await stroke(bx, 'teal', 2); await effect(bx, 'focus');
+  add(bx, await txt('Bonjour Madame Leroy, le paiement de novembre n’a pas abouti car votre carte a expiré : aucune facture n’a donc été émise. Vous pouvez mettre à jour votre carte dans Mon compte > Moyens de paiement, puis…', 'small', 'ink', 'Brouillon'), 'FILL');
+  const ra = F('Actions', 'HORIZONTAL', { gap: 10, align: 'CENTER' }); add(rp, ra, 'FILL');
+  add(ra, await txt('Sent by e-mail from support@sentivo.com. The customer answers by e-mail.', 'caption', 'slate', 'Aide'), 'FILL');
+  add(ra, await button('+ FAQ answer', 'Fantôme')); add(ra, await button('Send and close', 'Secondaire')); add(ra, await button('Send'));
+}
+// D17 Réponses de l'assistant (UC26)
+{
+  const { s, m } = await boShell('D17 · Back-office · Chatbot FAQ', 'faq'); BOS.faq = s;
+  const { acts } = await boTop(m, 'Chatbot FAQ', { sub: 'Guided answers written by the team. No generative AI in V1.' });
+  add(acts, await selectBox('Language: FR')); add(acts, await button('+ New question'));
+  await kpiRow(m, [['Conversations · 30 days', '1 284', '+6 %'], ['Solved without a human', '78 %', '+3 pts'], ['Sent to support', '9 %', '116 requests', 'neutral'], ['Questions with no answer', '23', 'Review below', 'bad']]);
+  const [a, b] = twoCols(m, 400);
+  const lc = F('Questions', 'VERTICAL', { r: 12, clip: true }); add(a, lc, 'FILL'); await fill(lc, 'white'); await stroke(lc, 'line', 1); await effect(lc, 'card');
+  const hd = F('Colonnes', 'HORIZONTAL', { gap: 16, pad: [10, 16], align: 'CENTER' }); add(lc, hd, 'FILL'); await fill(hd, 'mist');
+  const QC = [['', 10], ['Question', 0], ['Helpful', 110], ['Shown', 60, 'MAX']];
+  for (const [t, w, al] of QC) { const c = F(t || 'Poignée', 'HORIZONTAL', { justify: al || 'MIN' }); add(hd, c, w ? undefined : 'FILL'); if (w) fixW(c, w); if (t) add(c, await txt(t, 'label', 'slate', 'Titre')); }
+  const QS = [['Subscriptions', [['Comment ajouter des appareils à mon abonnement ?', '4 phrasings', 91, '312'], ['Puis-je passer de mensuel à annuel ?', '3 phrasings', 88, '204'], ['Comment résilier un abonnement ?', '5 phrasings', 72, '118']]],
+    ['Payment and invoices', [['Quels moyens de paiement acceptez-vous ?', '6 phrasings', 94, '286', true], ['Où trouver mes factures ?', '4 phrasings', 61, '173']]],
+    ['Installation', [['Comment installer l’agent EDR ?', '3 phrasings', 83, '141']]]];
+  for (const [gname, list] of QS) {
+    const gh = F(gname, 'HORIZONTAL', { pad: [12, 16, 6, 16] }); add(lc, gh, 'FILL'); await stroke(gh, 'line', 1, [1, 0, 0, 0]);
+    add(gh, await txt(gname, 'label', 'slate', 'Groupe'));
+    for (const [q, alt, pct, shown, on_] of list) {
+      const r = F(q, 'HORIZONTAL', { gap: 16, pad: [10, 16], align: 'CENTER' }); add(lc, r, 'FILL'); await stroke(r, on_ ? 'teal' : 'line', 1, on_ ? [0, 0, 0, 3] : [1, 0, 0, 0]);
+      if (on_) await fill(r, 'teal50');
+      add(r, await grip());
+      const qt = F('Question', 'VERTICAL', { gap: 2 }); add(r, qt, 'FILL'); add(qt, await txt(q, 'medium', 'ink', 'Texte'), 'FILL'); add(qt, await txt(alt, 'caption', 'slate', 'Variantes'));
+      const hp = F('Utile', 'VERTICAL', { gap: 4 }); add(r, hp); fixW(hp, 110);
+      add(hp, await txt(pct + ' %', 'priceS', 'ink', 'Taux'));
+      const tr = F('Jauge', null, { r: 3, clip: true }); tr.resize(110, 6); await fill(tr, 'track'); add(hp, tr);
+      const u = rect('Part', 110 * pct / 100, 6, 3); await fill(u, pct < 70 ? 'warn' : 'ok'); tr.appendChild(u);
+      const sc = F('Affichages', 'HORIZONTAL', { justify: 'MAX' }); add(r, sc); fixW(sc, 60); add(sc, await txt(shown, 'priceS', 'ink', 'Nombre'));
+    }
+  }
+  const mq = await boCard(a, 'Questions with no answer', 'Asked by visitors, last 30 days');
+  for (const [q, n] of [['« Est-ce que vous faites des devis pour 2 000 postes ? »', '× 9'], ['« Le SOC couvre-t-il les week-ends ? »', '× 6'], ['« Compatible Windows Server 2012 ? »', '× 4']]) {
+    const r = F(q, 'HORIZONTAL', { gap: 16, align: 'CENTER' }); add(mq, r, 'FILL');
+    add(r, await txt(q, 'small', 'ink', 'Question'), 'FILL'); add(r, await txt(n, 'priceS', 'slate', 'Nombre'));
+    const l = await txt('Create answer', 'medium', 'teal', 'Lien'); l.textDecoration = 'UNDERLINE'; add(r, l);
+  }
+  const ed = await boCard(b, 'Edit answer', badge('Disponible', 'Published'));
+  await langTabs(ed, [['FR', true, true], ['EN', false, true]]);
+  add(ed, field('Question', 'Quels moyens de paiement acceptez-vous ?', ''), 'FILL');
+  add(ed, await txt('Other phrasings', 'medium', 'ink', 'Étiquette'));
+  const ph = F('Formulations', 'HORIZONTAL', { gap: 8 }); add(ed, ph, 'FILL'); ph.layoutWrap = 'WRAP'; ph.counterAxisSpacing = 8;
+  for (const t of ['payer par virement', 'carte acceptée', 'SEPA']) add(ph, tag(t)); await addTag(ph, '+ Add');
+  add(ed, await txt('Answer', 'medium', 'ink', 'Étiquette'));
+  await editor(ed, 'Carte bancaire (Visa, Mastercard, American Express) et prélèvement SEPA. Les paiements sont traités par Stripe.');
+  add(ed, await txt('Follow-up buttons', 'medium', 'ink', 'Étiquette'));
+  const fu = F('Suites', 'HORIZONTAL', { gap: 8 }); add(ed, fu, 'FILL'); fu.layoutWrap = 'WRAP'; fu.counterAxisSpacing = 8;
+  for (const t of ['Ajouter une carte', 'Parler à un conseiller']) add(fu, tag(t));
+  const ea = F('Actions', 'HORIZONTAL', { gap: 8, justify: 'MAX' }); add(ed, ea, 'FILL'); add(ea, await button('Cancel', 'Fantôme')); add(ea, await button('Save'));
+  const pv = F('Aperçu', 'VERTICAL', { r: 12, clip: true }); add(b, pv, 'FILL'); await fill(pv, 'white'); await stroke(pv, 'line', 1); await effect(pv, 'card');
+  const pvh = F('En-tête', 'HORIZONTAL', { gap: 8, pad: [10, 14], align: 'CENTER' }); add(pv, pvh, 'FILL'); await fill(pvh, 'night');
+  add(pvh, svgNode('Symbole', SVG.mark, 22)); add(pvh, await txt('Preview', 'bold', 'white', 'Titre'));
+  const pvb = F('Conversation', 'VERTICAL', { gap: 10, pad: [14, 14] }); add(pv, pvb, 'FILL');
+  await bubble(pvb, 'me', 'Quels moyens de paiement acceptez-vous ?');
+  await bubble(pvb, 'bot', 'Carte bancaire (Visa, Mastercard, American Express) et prélèvement SEPA. Les paiements sont traités par Stripe.');
+  const qk = F('Suggestions', 'HORIZONTAL', { gap: 8, pad: [0, 0, 0, 36] }); add(pvb, qk, 'FILL');
+  for (const t of ['Ajouter une carte', 'Parler à un conseiller']) { const q = F(t, 'HORIZONTAL', { pad: [6, 10], r: 999 }); await stroke(q, 'teal', 1.5); add(qk, q); add(q, await txt(t, 'caption', 'teal', 'Libellé')); }
+}
+// D18 Erreur 500 (site)
+{
+  const s = dscreen('D18 · Erreur 500');
+  const b = await dheader(s, null);
+  const row = F('Erreur', 'HORIZONTAL', { gap: 64, align: 'CENTER', pad: [72, 0, 96, 0] }); add(b, row, 'FILL');
+  const l = F('Message', 'VERTICAL', { gap: 18 }); add(row, l, 'FILL');
+  add(l, await txt('Erreur 500 · incident technique', 'label', 'err', 'Code'));
+  add(l, await txt('Cette page ne répond pas pour le moment', 'display', 'ink', 'Titre'), 'FILL');
+  add(l, await txt('Nos équipes sont prévenues automatiquement. Vos services de sécurité ne sont pas touchés : ils tournent sur une infrastructure séparée du site.', 'body', 'slate', 'Texte'), 'FILL');
+  const br = F('Boutons', 'HORIZONTAL', { gap: 12 }); add(l, br);
+  add(br, await button('Réessayer')); const hb = await button('Retour à l’accueil', 'Secondaire'); add(br, hb); await go(hb, D.home, TR.fade());
+  const rf = F('Référence', 'HORIZONTAL', { pad: [6, 10], r: 6 }); add(l, rf); await fill(rf, 'white'); await stroke(rf, 'line', 1);
+  const rt = await txt('Référence de l’incident : 7F3A-2C91 · 11/12/2026 15:42', 'priceS', 'slate', 'Texte'); rt.fontSize = 12; add(rf, rt);
+  const sv = F('État des services', 'VERTICAL', { r: 12, clip: true }); add(row, sv); fixW(sv, 460); await fill(sv, 'white'); await stroke(sv, 'line', 1); await effect(sv, 'card');
+  const sh = F('En-tête', 'HORIZONTAL', { pad: [12, 18], align: 'CENTER' }); add(sv, sh, 'FILL'); await fill(sh, 'mist');
+  add(sh, await txt('État des services', 'label', 'slate', 'Titre')); grow(sh); add(sh, await txt('status.sentivo.com', 'label', 'teal', 'Lien'));
+  for (const [n, st, l2] of [['Site et espace client', 'Maintenance', 'Perturbé'], ['Paiement et commandes', 'Disponible', 'Opérationnel'], ['Consoles EDR, XDR et Cloud', 'Disponible', 'Opérationnel'], ['SOC 24/7 et ligne d’urgence', 'Disponible', 'Opérationnel']]) {
+    const r = F(n, 'HORIZONTAL', { pad: [14, 18], align: 'CENTER' }); add(sv, r, 'FILL'); await stroke(r, 'line', 1, [1, 0, 0, 0]);
+    add(r, await txt(n, 'medium', 'ink', 'Service')); grow(r); add(r, badge(st, l2));
+  }
+  await dfooter(s);
+  BOS.e500 = s;
+}
+// E01 à E04 · E-mails transactionnels (600 px)
+async function mail(name, from, subject, pre, build, foot) {
+  const s = F(name, 'VERTICAL', { gap: 8, pad: [24, 40, 32, 40] }); DP.appendChild(s); fixW(s, 680); await fill(s, 'track');
+  const mt = F('Expéditeur', 'HORIZONTAL', { align: 'CENTER' }); add(s, mt, 'FILL');
+  add(mt, await txt('De : ' + from + ' · Objet : ' + subject, 'caption', 'slate', 'Objet')); grow(mt); add(mt, await txt('11/12/2026', 'caption', 'slate', 'Date'));
+  const c = F('E-mail', 'VERTICAL', { r: 10, clip: true }); add(s, c, 'FILL'); await fill(c, 'white'); await stroke(c, 'line', 1);
+  const h = F('En-tête', 'HORIZONTAL', { pad: [18, 28], align: 'CENTER' }); add(c, h, 'FILL'); await fill(h, 'night');
+  add(h, COMP.logoDark.createInstance()); grow(h); add(h, await txt(pre, 'label', 'onDark', 'Rubrique'));
+  const b = F('Contenu', 'VERTICAL', { gap: 16, pad: [28, 28] }); add(c, b, 'FILL');
+  await build(b);
+  const f = F('Pied', 'VERTICAL', { gap: 6, pad: [18, 28] }); add(c, f, 'FILL'); await fill(f, 'mist'); await stroke(f, 'line', 1, [1, 0, 0, 0]);
+  add(f, await txt(foot, 'caption', 'slate', 'Contexte'), 'FILL');
+  add(f, await txt('Sentivo SAS · 21 quai Rambaud, 69002 Lyon · Centre d’aide · Confidentialité', 'caption', 'slate', 'Adresse'), 'FILL');
+  return s;
+}
+async function mailBox(b, rows) {
+  const bx = F('Récapitulatif', 'VERTICAL', { gap: 10, pad: [14, 16], r: 8 }); add(b, bx, 'FILL'); await fill(bx, 'mist'); await stroke(bx, 'line', 1);
+  for (const [l, sub, v, g, sep] of rows) {
+    const r = F(l, 'HORIZONTAL', { gap: 12, align: 'MIN', pad: sep || g ? [10, 0, 0, 0] : [0, 0] }); add(bx, r, 'FILL'); if (sep || g) await stroke(r, 'line', 1, [1, 0, 0, 0]);
+    const lt = F('Libellé', 'VERTICAL', { gap: 1 }); add(r, lt, 'FILL'); add(lt, await txt(l, g ? 'bold' : 'small', 'ink', 'Nom'), 'FILL'); if (sub) add(lt, await txt(sub, 'caption', 'slate', 'Détail'), 'FILL');
+    add(r, await txt(v, 'priceS', 'ink', 'Montant'));
+  }
+}
+async function mailWarn(b, t) {
+  const w = F('Avertissement', 'HORIZONTAL', { gap: 10, pad: [10, 12], r: 8 }); add(b, w, 'FILL'); await fill(w, 'warnBg');
+  add(w, await txt('!', 'bold', 'warn', 'Signe')); add(w, await txt(t, 'small', 'ink', 'Texte'), 'FILL');
+}
+const MAILS = [];
+MAILS.push(await mail('E01 · E-mail · Confirmation de commande', 'commandes@sentivo.com', 'Commande SNT-2026-01482 confirmée', 'Commande confirmée', async (b) => {
+  add(b, await txt('Merci Claire, votre commande est confirmée', 'h1', 'ink', 'Titre'), 'FILL');
+  add(b, await txt('Vos licences sont actives. La facture SNT-2026-01482.pdf est jointe à cet e-mail et disponible dans votre espace client.', 'body', 'ink', 'Texte'), 'FILL');
+  await mailBox(b, [['Sentivo EDR Pro', 'Annuel, −15 % · 50 appareils', '4 542,00 €'], ['Sentivo SOC 24/7', 'Mensuel · forfait', '890,00 €'], ['Total HT', null, '5 432,00 €', false, true], ['TVA 20 %', null, '1 086,40 €'], ['Payé par Visa •••• 1881', null, '6 518,40 € TTC', true]]);
+  const st = F('Étapes', 'HORIZONTAL', { gap: 10 }); add(b, st, 'FILL');
+  for (const [n, t, d] of [['1', 'Déployer l’agent', 'Lien d’installation dans votre console.'], ['2', 'Appel d’accueil SOC', 'Un analyste vous appelle sous 24 h ouvrées.'], ['3', 'Gérer vos licences', 'Ajoutez des appareils à tout moment.']]) {
+    const k = F(t, 'VERTICAL', { gap: 4, pad: [10, 12], r: 8 }); add(st, k, 'FILL'); await stroke(k, 'line', 1);
+    add(k, await txt(n, 'priceS', 'teal', 'Numéro')); add(k, await txt(t, 'bold', 'ink', 'Titre'), 'FILL'); add(k, await txt(d, 'caption', 'slate', 'Texte'), 'FILL');
+  }
+  add(b, await button('Voir ma commande'));
+}, 'Vous recevez cet e-mail parce que vous avez passé commande sur sentivo.com. C’est un e-mail de service : il n’y a pas de lien de désinscription.'));
+MAILS.push(await mail('E02 · E-mail · Code de vérification', 'securite@sentivo.com', 'Votre code de vérification : 482 916', 'Vérification', async (b) => {
+  add(b, await txt('Votre code de vérification', 'h1', 'ink', 'Titre'), 'FILL');
+  add(b, await txt('Bonjour Claire, saisissez ce code sur sentivo.com pour vérifier votre adresse e-mail et poursuivre votre commande.', 'body', 'ink', 'Texte'), 'FILL');
+  const cd = F('Code', 'HORIZONTAL', { gap: 8, justify: 'CENTER', pad: [8, 0] }); add(b, cd, 'FILL');
+  for (const d of ['4', '8', '2', '9', '1', '6']) { const k = F('Chiffre', 'HORIZONTAL', { r: 8, align: 'CENTER', justify: 'CENTER' }); fixWH(k, 48, 58); await fill(k, 'mist'); await stroke(k, 'line', 1); add(cd, k); const t = await txt(d, 'price', 'ink', 'Chiffre'); add(k, t); }
+  const ex = await txt('Ce code expire dans 10 minutes, à 15:52.', 'caption', 'slate', 'Expiration'); ex.textAlignHorizontal = 'CENTER'; add(b, ex, 'FILL');
+  await mailWarn(b, 'Sentivo ne vous demandera jamais ce code par téléphone ou par chat. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : sans le code, personne ne peut utiliser votre adresse.');
+}, 'Demande faite le 11/12/2026 à 15:42 depuis Lyon, France (Chrome, Windows).'));
+MAILS.push(await mail('E03 · E-mail · Réinitialisation du mot de passe', 'securite@sentivo.com', 'Réinitialisation de votre mot de passe', 'Sécurité du compte', async (b) => {
+  add(b, await txt('Réinitialisez votre mot de passe', 'h1', 'ink', 'Titre'), 'FILL');
+  add(b, await txt('Bonjour Claire, nous avons reçu une demande de réinitialisation pour le compte claire.martin@exemple-industrie.fr. Le bouton ci-dessous vous permet de choisir un nouveau mot de passe.', 'body', 'ink', 'Texte'), 'FILL');
+  add(b, await button('Choisir un nouveau mot de passe'));
+  add(b, await txt('Le lien est valable 24 heures, jusqu’au 12/12/2026 à 15:42, et ne fonctionne qu’une fois. Si le bouton ne marche pas, copiez cette adresse : https://sentivo.com/fr/reinitialiser?t=8f2c…', 'caption', 'slate', 'Aide'), 'FILL');
+  await mailWarn(b, 'Vous n’avez rien demandé ? Votre mot de passe actuel reste valable. Par précaution, prévenez notre équipe.');
+}, 'Demande faite le 11/12/2026 à 15:42 depuis Lyon, France (Safari, iPhone).'));
+MAILS.push(await mail('E04 · E-mail · Rappel de renouvellement', 'abonnements@sentivo.com', 'Votre abonnement EDR Pro se renouvelle le 10/01/2027', 'Renouvellement J-30', async (b) => {
+  add(b, await txt('Votre EDR Pro se renouvelle dans 30 jours', 'h1', 'ink', 'Titre'), 'FILL');
+  add(b, await txt('Bonjour Karim, votre abonnement annuel sera renouvelé automatiquement le 10/01/2027. Vous n’avez rien à faire si rien ne change.', 'body', 'ink', 'Texte'), 'FILL');
+  await mailBox(b, [['Formule', null, 'Annuel, −15 %'], ['Appareils couverts', null, '120'], ['Prochaine échéance', null, '10/01/2027'], ['Montant prélevé', null, '10 900,80 € HT', true]]);
+  await mailWarn(b, 'Votre carte Visa •••• 5512 expire fin décembre 2026. Mettez-la à jour avant le 10/01 pour éviter une interruption.');
+  const br = F('Boutons', 'HORIZONTAL', { gap: 12 }); add(b, br); add(br, await button('Mettre à jour ma carte')); add(br, await button('Gérer mon abonnement', 'Secondaire'));
+  add(b, await txt('Vous pouvez ajuster le nombre d’appareils ou résilier jusqu’au 09/01/2027 depuis votre espace client. La résiliation prend effet à la fin de la période en cours.', 'caption', 'slate', 'Aide'), 'FILL');
+}, 'Rappel envoyé 30 jours puis 7 jours avant chaque échéance annuelle.'));
+// Liens du back-office
+{
+  const DEST = { dash: D.bo, prod: BOS.prod, home: BOS.home, ord: BOS.ord, msg: BOS.msg, faq: BOS.faq };
+  for (const [it, k, scr] of BON) if (DEST[k] && DEST[k] !== scr) await go(it, DEST[k], TR.fade());
+  await go(BOS.loginBtn, D.bo, TR.fade());
+  await go(BOS.newBtn, BOS.newp, TR.fade());
+  await go(BOS.rowMobile, BOS.edit, TR.fade());
+  await go(BOS.newCrumb, BOS.prod, TR.fade()); await go(BOS.editCrumb, BOS.prod, TR.fade());
+  await on(BOS.delBtn, CLICK, ovl(BOS.overlay, TR.fade()));
+  await go(BOS.confirmDel, BOS.prod, TR.fade());
+  await go(BOS.ordRow, BOS.det, TR.fade()); await go(BOS.detCrumb, BOS.ord, TR.fade());
+}
+// Placement : ligne 1 site, ligne 2 back-office, ligne 3 superposition, erreurs et e-mails
+{
+  const rowH = (list) => Math.max.apply(null, list.map(n => n.height));
+  const site = [D.home, D.search, D.prod, D.cart, D.checkout, D.done, D.acct];
+  const y2 = rowH(site) + 300;
+  const bo = [BOS.login, D.bo, BOS.prod, BOS.newp, BOS.edit, BOS.home, BOS.ord, BOS.det, BOS.msg, BOS.faq];
+  bo.forEach((n, i) => { n.x = i * 1600; n.y = y2; });
+  const y3 = y2 + rowH(bo) + 300;
+  BOS.overlay.x = 4 * 1600; BOS.overlay.y = y3;
+  BOS.e500.x = 0; BOS.e500.y = y3;
+  MAILS.forEach((n, i) => { n.x = 1600 + i * 800; n.y = y3 + 1100; });
+}
+DP.flowStartingPoints = [{ nodeId: D.home.id, name: 'Site desktop' }, { nodeId: D.checkout.id, name: 'Paiement desktop' }, { nodeId: BOS.login.id, name: 'Back-office' }, { nodeId: BOS.e500.id, name: 'Erreur 500' }];
 say('Écrans desktop créés.');
 
 // ---------------------------------------------------------------------------

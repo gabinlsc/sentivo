@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* Mise en page : un livret de marque en colonne (charte), puis des "planches" où chaque maquette vit dans son cadre (téléphone ou navigateur). */
 :root{
@@ -465,6 +465,275 @@ code{font-family:var(--f-mono);font-size:.9em}
 .sort{color:var(--s-ink)!important}
 .sort::after{content:" ↓";color:var(--s-teal)}
 @media (prefers-reduced-motion:reduce){.chart rect:hover{opacity:1}}
+/* ===== v0.3 : back-office (suite), pages secondaires, e-mails, RTL ===== */
+.bo-crumb{font-size:12px;color:var(--s-muted);display:flex;gap:6px;align-items:center}
+.bo-crumb a{color:var(--s-teal);text-decoration:none;font-weight:500}
+.bo-top .row{gap:8px}
+.bo-sub{font-size:12px;color:var(--s-muted);margin-top:4px}
+.bo-title{display:flex;flex-direction:column;gap:4px}
+.bo-form{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.bo-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bo-card{background:var(--s-white);border:1px solid var(--s-line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.bo-card>h6{margin:0;font:600 14px var(--f-sans);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bo-card>h6 small{font:400 12px var(--f-sans);color:var(--s-muted)}
+.bo-card .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bo-card .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.req{color:var(--s-err);margin-left:2px}
+.ltabs{display:flex;gap:4px;border-bottom:1px solid var(--s-line)}
+.ltabs span{font:500 12px/1 var(--f-mono);padding:8px 10px;color:var(--s-muted);display:inline-flex;gap:6px;align-items:center}
+.ltabs span.on{color:var(--s-ink);box-shadow:inset 0 -2px 0 var(--s-teal)}
+.ltabs span i{width:6px;height:6px;border-radius:50%;background:var(--s-ok);display:block}
+.ltabs span i.miss{background:var(--s-warn);border-radius:1px;transform:rotate(45deg)}
+.rte{border:1.5px solid var(--s-line);border-radius:6px;background:var(--s-white);display:flex;flex-direction:column;min-width:0}
+.rte .tb{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid var(--s-line);background:#FAFBFB;font:600 12px var(--f-sans);color:var(--s-muted)}
+.rte .tb span{padding:4px 7px;border-radius:4px}
+.rte .tb .sep{width:1px;background:var(--s-line);padding:0;margin:2px 4px}
+.rte .bd{padding:10px 12px;font-size:13px;line-height:1.5;color:var(--s-ink);min-height:84px}
+.rte .ft{display:flex;justify-content:space-between;padding:6px 12px;border-top:1px solid var(--s-line);font:11px var(--f-mono);color:var(--s-muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font:500 12px/1 var(--f-sans);background:var(--s-teal-50);color:var(--s-teal-700);border-radius:4px;padding:6px 8px;display:inline-flex;gap:6px}
+.tags span em{font-style:normal;opacity:.6}
+.tags span.add{background:transparent;border:1.5px dashed var(--s-line);color:var(--s-muted)}
+.upl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.upl .im{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:16/10;background:var(--s-night);border:1px solid var(--s-line)}
+.upl .im svg{display:block;width:100%;height:100%}
+.upl .im b{position:absolute;left:6px;top:6px;font:500 10px/1 var(--f-mono);background:var(--s-amber);color:var(--s-night);padding:3px 5px;border-radius:3px}
+.upl .drop{border:1.5px dashed #AEBBC1;border-radius:6px;aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--s-muted);text-align:center;padding:4px;background:#FAFBFB}
+.upl .drop b{color:var(--s-teal);font-size:12px}
+.radio{display:flex;flex-direction:column;gap:8px}
+.radio>span{display:flex;gap:8px;align-items:flex-start;font-size:13px;border:1.5px solid var(--s-line);border-radius:6px;padding:9px 10px;background:var(--s-white)}
+.radio>span::before{box-sizing:border-box;content:"";flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid #9AA7AE;margin-top:1px;background:var(--s-white)}
+.radio>span.on{border-color:var(--s-teal);background:var(--s-teal-50)}
+.radio>span.on::before{border:4.5px solid var(--s-teal)}
+.radio small{display:block;color:var(--s-muted);font-size:11.5px}
+.price-in{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-mono)}
+.price-in em{font-style:normal;color:var(--s-muted);font-family:var(--f-sans);font-size:12px}
+.calc{font:12px var(--f-mono);color:var(--s-muted);background:#FAFBFB;border:1px solid var(--s-line);border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between}
+.calc b{color:var(--s-ink);font-weight:500}
+.savebar{display:flex;align-items:center;gap:10px;background:var(--s-white);border:1px solid var(--s-line);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--s-muted)}
+.savebar .grow{flex:1}
+.savebar .s-btn{padding:9px 14px;font-size:12px}
+.dirty{display:inline-flex;align-items:center;gap:6px;color:var(--s-warn);font-weight:500}
+.dirty::before{content:"";width:7px;height:7px;border-radius:1px;transform:rotate(45deg);background:var(--s-warn)}
+.meta-list{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12px}
+.meta-list dt{color:var(--s-muted);margin:0}.meta-list dd{margin:0;text-align:right}
+.meta-list dd.mono{font-family:var(--f-mono)}
+.dz{border:1px solid #EBC3B8;background:#FFFBFA}
+.dz>h6{color:var(--s-err)}
+.s-btn.dangerf{background:var(--s-white);color:var(--s-err);border-color:var(--s-err);padding:9px 12px;font-size:12px;text-transform:none;letter-spacing:0}
+.s-btn.dangerp{background:var(--s-err);color:#FFFFFF;padding:10px 14px;font-size:13px;text-transform:none;letter-spacing:0}
+.s-btn.secondary.sm2,.s-btn.primary.sm2{padding:10px 14px;font-size:13px;text-transform:none;letter-spacing:0}
+/* Superposition modale */
+.has-modal{position:relative}
+.scrim{position:absolute;inset:0;background:rgba(11,22,32,.55);display:flex;align-items:center;justify-content:center;z-index:5}
+.modal{width:440px;background:var(--s-white);border-radius:12px;box-shadow:0 24px 48px -16px rgba(11,22,32,.6);display:flex;flex-direction:column;overflow:hidden}
+.modal .mh{display:flex;gap:12px;padding:20px 20px 0}
+.modal .mh .ico{flex:none;width:36px;height:36px;border-radius:50%;background:var(--s-err-bg);color:var(--s-err);display:flex;align-items:center;justify-content:center;font:700 18px var(--f-sans)}
+.modal .mh h5{margin:0;font:700 20px/1.15 var(--f-display)}
+.modal .mb{padding:12px 20px 16px 68px;display:flex;flex-direction:column;gap:12px;font-size:13px}
+.modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;background:#FAFBFB;border-top:1px solid var(--s-line)}
+.modal ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+/* Accueil (contenus) */
+.slides{display:flex;flex-direction:column;gap:8px}
+.slide{display:grid;grid-template-columns:18px 22px 112px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--s-white);border:1px solid var(--s-line);border-radius:8px;padding:8px 12px 8px 8px}
+.slide.drag{border-color:var(--s-teal);box-shadow:0 12px 24px -12px rgba(11,22,32,.35),0 0 0 3px var(--s-teal-50)}
+.grip{width:10px;height:16px;background:radial-gradient(circle,#9AA7AE 1.3px,transparent 1.6px) 0 0/5px 5px;justify-self:center}
+.slide .n{font:600 13px var(--f-mono);color:var(--s-muted);text-align:center}
+.slide .th{aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:var(--s-night)}
+.slide .th svg{display:block;width:100%;height:100%}
+.slide .tx{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;color:var(--s-muted)}
+.slide .tx b{color:var(--s-ink);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .lk{font:11px var(--f-mono);color:var(--s-teal)}
+.slide .ac{display:flex;gap:12px;font-size:12px;color:var(--s-teal);font-weight:500}
+.mini-list{display:flex;flex-direction:column;border:1px solid var(--s-line);border-radius:6px;overflow:hidden}
+.mini-list>div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--s-line);font-size:13px;background:var(--s-white)}
+.mini-list>div:first-child{border-top:0}
+.mini-list .sw2{width:10px;height:10px;border-radius:2px;flex:none}
+.mini-list .r{margin-left:auto;font:12px var(--f-mono);color:var(--s-muted)}
+.mini-list .x{color:var(--s-muted);font-size:14px}
+.prev{border:1px solid var(--s-line);border-radius:8px;overflow:hidden;background:var(--s-bg)}
+.prev .pv-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#FAFBFB;border-bottom:1px solid var(--s-line);font:500 11px var(--f-mono);color:var(--s-muted)}
+.prev .pv-b{padding:10px;display:flex;flex-direction:column;gap:8px}
+.prev .hero{border-radius:6px}
+.prev .hero .copy{padding:10px 10px 10px;gap:5px}
+.prev .hero h4{font-size:14px}
+.prev .hero p{font-size:10px}
+.prev .hero .kicker{font-size:8px}
+.prev .hero .s-btn{font-size:9px;padding:6px 8px}
+.prev .fixed-text{font-size:11px;gap:2px}
+.prev .dots{padding:2px 0 0}.prev .dots i{width:12px;height:3px}.prev .dots i.on{width:18px}
+.counter{font:11px var(--f-mono);color:var(--s-muted);text-align:right}
+/* Commandes */
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctable td .sub2{display:block;font-size:11.5px;color:var(--s-muted)}
+.ctable tr.sel td{background:var(--s-teal-50)}
+.ctable td a{color:var(--s-teal);font-weight:500;text-decoration:none}
+.ctable td.mono{font-family:var(--f-mono);font-size:12.5px}
+.pager{display:flex;gap:4px;align-items:center}
+.pager span{min-width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font:500 12px var(--f-mono);color:var(--s-ink);border:1px solid var(--s-line);background:var(--s-white);padding:0 6px}
+.pager span.on{background:var(--s-teal);border-color:var(--s-teal);color:#FFFFFF}
+.kpis.k3{grid-template-columns:repeat(4,1fr)}
+.kpi.flat b{font-size:18px}
+.lines{width:100%;border-collapse:collapse;font-size:13px}
+.lines th{text-align:left;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-muted);padding:8px 0;border-bottom:1px solid var(--s-line)}
+.lines td{padding:10px 0;border-bottom:1px solid var(--s-line);vertical-align:top}
+.lines .num{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+.lines td .sub2{display:block;font-size:11.5px;color:var(--s-muted)}
+.sum{display:flex;flex-direction:column;gap:6px;font-size:13px;align-self:flex-end;width:260px}
+.sum div{display:flex;justify-content:space-between}
+.sum b{font-family:var(--f-mono);font-weight:500}
+.sum .g{border-top:1px solid var(--s-line);padding-top:8px;font-weight:600}
+.sum .g b{font-weight:600;font-size:15px}
+.tl2{display:flex;flex-direction:column;font-size:12.5px}
+.tl2>div{display:grid;grid-template-columns:14px 1fr;gap:10px;padding-bottom:12px;position:relative}
+.tl2>div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--s-teal);margin-top:4px}
+.tl2>div.mute::before{background:#B7C3C8}
+.tl2>div:not(:last-child)::after{content:"";position:absolute;left:4px;top:16px;bottom:0;width:2px;background:var(--s-line)}
+.tl2 b{font-weight:600}
+.tl2 small{display:block;color:var(--s-muted);font:11px var(--f-mono)}
+.cust{display:flex;gap:10px;align-items:center}
+.av2{width:36px;height:36px;border-radius:50%;background:var(--s-teal);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:600 13px var(--f-sans);flex:none}
+.av2.am{background:var(--s-amber);color:var(--s-night)}
+.av2.sl{background:#B7C3C8;color:var(--s-ink)}
+.av2.s{width:28px;height:28px;font-size:11px}
+.stripe-tag{font:600 11px var(--f-sans);color:#635BFF;letter-spacing:.01em}
+/* Support */
+.inbox{display:grid;grid-template-columns:330px minmax(0,1fr);background:var(--s-white);border:1px solid var(--s-line);border-radius:8px;overflow:hidden;min-height:560px}
+.ib-list{border-right:1px solid var(--s-line);display:flex;flex-direction:column;min-width:0}
+.ib-list .hd{padding:10px 12px;border-bottom:1px solid var(--s-line);display:flex;gap:6px}
+.ib-item{padding:12px 14px;border-bottom:1px solid var(--s-line);display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--s-muted);position:relative}
+.ib-item .l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ib-item .l1 b{color:var(--s-ink);font-size:13px;font-weight:600}
+.ib-item .l1 span{font:11px var(--f-mono)}
+.ib-item .sj{color:var(--s-ink);font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-item .ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-item .l3{display:flex;gap:6px;align-items:center}
+.ib-item.on{background:var(--s-teal-50);box-shadow:inset 3px 0 0 var(--s-teal)}
+.ib-item.unread .l1 b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--s-amber);margin-right:6px;vertical-align:1px}
+.src{font:500 10px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--s-line);border-radius:3px;padding:3px 5px;color:var(--s-muted);background:var(--s-white)}
+.src.bot{color:var(--s-teal-700);border-color:#BFDCDA;background:var(--s-teal-50)}
+.badge.neutral{background:#EEF2F3;color:var(--s-muted)}
+.badge.info{background:var(--s-teal-50);color:var(--s-teal-700)}
+.ib-thread{display:flex;flex-direction:column;min-width:0}
+.ib-thread .th-h{padding:14px 18px;border-bottom:1px solid var(--s-line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ib-thread .th-h h6{margin:0;font:600 16px var(--f-sans)}
+.ib-thread .th-h .meta{font-size:12px;color:var(--s-muted);margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ib-thread .th-b{padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:#FAFBFB;flex:1}
+.msg{display:flex;gap:10px;max-width:86%}
+.msg .bx{background:var(--s-white);border:1px solid var(--s-line);border-radius:10px;border-top-left-radius:2px;padding:10px 12px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:4px}
+.msg .bx small{font:11px var(--f-mono);color:var(--s-muted)}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .bx{background:var(--s-teal-50);border-color:#BFDCDA;border-top-left-radius:10px;border-top-right-radius:2px}
+.botlog{border:1px dashed #AEBBC1;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--s-muted);display:flex;flex-direction:column;gap:4px;background:var(--s-white)}
+.botlog b{font:500 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--s-teal-700)}
+.reply{border-top:1px solid var(--s-line);padding:12px 18px;display:flex;flex-direction:column;gap:8px}
+.reply .box{border:1.5px solid var(--s-teal);box-shadow:0 0 0 3px var(--s-teal-50);border-radius:6px;padding:10px 12px;font-size:13px;min-height:64px}
+.reply .row2{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--s-muted)}
+.reply .row2 .grow{flex:1}
+/* FAQ assistant */
+.faq-ed{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.fq{display:grid;grid-template-columns:18px minmax(0,1fr) 92px 70px 64px;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--s-line);font-size:13px;background:var(--s-white)}
+.fq:first-child{border-top:0}
+.fq.hd{background:#FAFBFB;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-muted);padding:8px 12px}
+.fq .q{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fq .q b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fq .q span{font-size:11.5px;color:var(--s-muted)}
+.fq .num{font:12px var(--f-mono);text-align:right}
+.fq.on{background:var(--s-teal-50);box-shadow:inset 3px 0 0 var(--s-teal)}
+.fq-group{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--s-muted);padding:12px 12px 6px;background:var(--s-white);border-top:1px solid var(--s-line)}
+.hbar{height:6px;border-radius:3px;background:#E8EEEF;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--s-ok);border-radius:3px}
+.hbar i.w{background:var(--s-warn)}
+.pv-chat{border:1px solid var(--s-line);border-radius:10px;overflow:hidden;background:var(--s-white)}
+.pv-chat .ch{background:var(--s-night);color:#FFFFFF;padding:8px 10px;font-size:12px;font-weight:600;display:flex;gap:8px;align-items:center}
+.pv-chat .cb-body{padding:10px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.miss-q{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.miss-q div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.miss-q span.n{font:11px var(--f-mono);color:var(--s-muted)}
+/* Connexion admin */
+.bo-login{min-height:640px;display:grid;grid-template-columns:1fr 1fr;background:var(--s-night)}
+.bo-login .side{padding:40px;display:flex;flex-direction:column;justify-content:space-between;color:#C5D2D7;position:relative;overflow:hidden}
+.bo-login .side svg.bgx{position:absolute;right:-80px;bottom:-60px;width:460px;height:auto;opacity:.5}
+.bo-login .side h4{margin:0;font:700 30px/1.1 var(--f-display);color:#FFFFFF;max-width:340px;position:relative}
+.bo-login .side p{position:relative;font-size:13px;max-width:340px}
+.bo-login .pane{background:var(--s-bg);display:flex;align-items:center;justify-content:center;padding:40px}
+.bo-login .card{width:380px;background:var(--s-white);border:1px solid var(--s-line);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 40px -28px rgba(11,22,32,.45)}
+.bo-login .card h5{margin:0;font:700 24px/1.1 var(--f-display)}
+.sec-key{display:flex;gap:10px;align-items:center;border:1.5px solid var(--s-line);border-radius:6px;padding:10px 12px;font-size:13px;font-weight:500}
+.sec-key .k{width:28px;height:28px;border-radius:6px;background:var(--s-teal-50);color:var(--s-teal);display:flex;align-items:center;justify-content:center;font:700 13px var(--f-mono)}
+.or{display:flex;align-items:center;gap:10px;font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--s-muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--s-line)}
+/* Pages d'erreur */
+.err-ill{border-radius:12px;background:var(--s-night);overflow:hidden;position:relative;color:#FFFFFF}
+.err-ill svg{display:block;width:100%;height:auto}
+.err-ill .code{position:absolute;left:16px;top:14px;font:600 12px var(--f-mono);letter-spacing:.1em;color:var(--s-amber)}
+.err-code{font:600 64px/1 var(--f-mono);letter-spacing:-.04em;color:var(--s-teal)}
+.links-l{display:flex;flex-direction:column;border:1px solid var(--s-line);border-radius:8px;background:var(--s-white);overflow:hidden}
+.links-l span{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-top:1px solid var(--s-line);font-size:14px;font-weight:500}
+.links-l span:first-child{border-top:0}
+.links-l span em{font-style:normal;color:var(--s-teal)}
+.err-desk{min-height:640px;background:var(--s-bg);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px;padding:48px 64px}
+.err-desk .copy{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.err-desk h4{margin:0;font:700 40px/1.05 var(--f-display)}
+.err-desk p{font-size:15px;color:var(--s-muted);max-width:420px}
+.status-l{display:flex;flex-direction:column;gap:0;border:1px solid var(--s-line);border-radius:10px;background:var(--s-white);overflow:hidden;width:100%}
+.status-l>div{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--s-line);font-size:14px}
+.status-l>div:first-child{border-top:0;background:#FAFBFB;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-muted)}
+.ref{font:12px var(--f-mono);color:var(--s-muted);background:var(--s-white);border:1px solid var(--s-line);border-radius:6px;padding:6px 10px}
+/* E-mails */
+.browser.mail .bar .url{max-width:none}
+.mailbox{background:#E9EEF0;padding:24px 0 32px;display:flex;justify-content:center}
+.mail-w{width:600px;display:flex;flex-direction:column;gap:0}
+.mail-pre{font:11px var(--f-sans);color:#6B7780;padding:0 4px 8px;display:flex;justify-content:space-between}
+.mail-c{background:#FFFFFF;border-radius:8px;overflow:hidden;border:1px solid #DCE4E6}
+.mail-hd{background:var(--s-night);padding:18px 28px;display:flex;justify-content:space-between;align-items:center}
+.mail-hd>span{font:500 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#8FA2AA}
+.mail-bd{padding:28px;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.55;color:var(--s-ink)}
+.mail-bd h4{margin:0;font:700 24px/1.15 var(--f-display)}
+.mail-bd p{max-width:none}
+.mail-bd .s-btn{align-self:flex-start}
+.mail-code{display:flex;gap:8px;justify-content:center;padding:8px 0}
+.mail-code span{width:48px;height:58px;border-radius:8px;background:var(--s-bg);border:1px solid var(--s-line);display:flex;align-items:center;justify-content:center;font:600 28px var(--f-mono)}
+.mail-box{border:1px solid var(--s-line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:#FAFBFB}
+.mail-box .r{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.mail-box .r b{font-family:var(--f-mono);font-weight:500;white-space:nowrap}
+.mail-box .r span small{display:block;color:var(--s-muted);font-size:12px}
+.mail-box .g{border-top:1px solid var(--s-line);padding-top:8px;font-weight:600}
+.mail-box .g b{font-weight:600}
+.mail-ft{padding:18px 28px;border-top:1px solid var(--s-line);font-size:11.5px;color:var(--s-muted);display:flex;flex-direction:column;gap:6px;line-height:1.5;background:#FAFBFB}
+.mail-ft a{color:var(--s-teal)}
+.mail-warn{display:flex;gap:10px;background:var(--s-warn-bg);border-radius:8px;padding:10px 12px;font-size:13px;color:#5C3C00}
+.mail-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mail-steps div{border:1px solid var(--s-line);border-radius:8px;padding:10px;font-size:12px;display:flex;flex-direction:column;gap:4px;color:var(--s-muted)}
+.mail-steps b{color:var(--s-ink);font-size:13px}
+.mail-steps i{font:600 11px var(--f-mono);color:var(--s-teal);font-style:normal}
+/* RTL */
+.rtl{direction:rtl;font-family:"IBM Plex Sans Arabic",var(--f-sans)}
+.rtl .m-h2,.rtl .hero h4,.rtl .h-step,.rtl .cat b{font-family:"IBM Plex Sans Arabic",var(--f-display);font-weight:700}
+.rtl .s-btn{text-transform:none;letter-spacing:0;font-family:"IBM Plex Sans Arabic",var(--f-sans)}
+.rtl .pcat,.rtl .kicker{letter-spacing:0;font-family:"IBM Plex Sans Arabic",var(--f-mono)}
+.rtl .price,.rtl .pprice b,.rtl .mono{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.rtl .lang{font:600 12px var(--f-sans)}
+.rtl-note{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);max-width:360px;margin-top:10px}
+.rtl-note b{color:var(--fg)}
+.radio .rt{display:flex;flex-direction:column;gap:1px}
+.calc b{white-space:nowrap}
+.ctable.ord td,.ctable.ord th{white-space:nowrap;padding:10px 8px;font-size:12.5px}
+.ctable.ord th{font-size:10.5px}
+.ctable.ord td b{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.ctable .toggle{display:inline-block;vertical-align:middle}
+.bo-card .ctable td,.bo-card .ctable th{white-space:nowrap}
+.slide .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mini-list>div{white-space:nowrap}
+.reply .row2 .s-btn{white-space:nowrap}
+.ib-thread .th-h .meta{gap:10px}
+.mailmark{align-self:center;margin-top:12px;width:64px;height:64px;border-radius:50%;background:var(--s-teal-50);display:flex;align-items:center;justify-content:center}
+.dotlist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.faq-ed{grid-template-columns:minmax(0,1fr) 350px}
+.fq{grid-template-columns:18px minmax(0,1fr) 92px 56px}
+.miss-q div{display:grid;grid-template-columns:minmax(0,1fr) 36px auto;gap:10px}
+.miss-q span.n{text-align:right}
+.err-desk{min-height:540px}
 </style>
 
 <!-- Symboles réutilisés : logo et illustrations de tableaux de bord -->
@@ -534,9 +803,9 @@ code{font-family:var(--f-mono);font-size:.9em}
       <p class="lede">Une identité sobre et technique pour vendre des solutions SOC, EDR et XDR à des équipes sécurité et à des directions achats. Le ton visuel doit inspirer confiance : on vend de la vigilance, pas du spectaculaire.</p>
     </div>
     <div class="stamp">
-      <span>Version <b>0.2 · proposition</b></span>
-      <span>Mise à jour le 30/11/2026</span>
-      <span>À valider au cadrage du 05/01/2027</span>
+      <span>Version <b>0.3 · proposition</b></span>
+      <span>Mise à jour le 11/12/2026</span>
+      <span>À valider au cadrage du 05/02/2027</span>
       <span>Question client n° 76</span>
     </div>
   </header>
@@ -545,7 +814,7 @@ code{font-family:var(--f-mono);font-size:.9em}
     <div class="row"><span class="tag">Hypothèses</span><b>Ce que cette proposition suppose, à confirmer avec le client</b></div>
     <ul>
       <li>Sentivo n'a pas encore de charte (question 76 posée). Si elle existe, on garde la structure de ce document et on remplace logo, couleurs et typos.</li>
-      <li>Le site est en thème clair par défaut. Un thème sombre est prévu dans les jetons mais pas maquetté en V1.</li>
+      <li>Le site est en thème clair uniquement en V1. Les jetons permettront d’ajouter un thème sombre plus tard, il n’est pas maquetté.</li>
       <li>Les prix sont affichés HT, en euros, avec un tarif par appareil ou par utilisateur. Les montants des maquettes sont fictifs.</li>
       <li>Les noms de produits et de catégories (EDR Pro, XDR Enterprise, SOC 24/7, Cloud Guard) sont des exemples en attendant le catalogue réel.</li>
       <li>La typo doit couvrir l'arabe et l'hébreu (cahier des charges, i18n p. 24) : c'est ce qui a orienté le choix d'IBM Plex.</li>
@@ -553,7 +822,7 @@ code{font-family:var(--f-mono);font-size:.9em}
   </aside>
 
   <nav class="toc" aria-label="Sommaire">
-    <a href="#logo"><span>1</span>Logo</a><a href="#couleurs"><span>2</span>Couleurs</a><a href="#typo"><span>3</span>Typographie</a><a href="#composants"><span>4</span>Composants</a><a href="#accueil"><span>5</span>Accueil</a><a href="#produit"><span>6</span>Fiche produit</a><a href="#catalogue"><span>7</span>Catalogue et recherche</a><a href="#panier"><span>8</span>Panier</a><a href="#checkout"><span>9</span>Checkout</a><a href="#compte"><span>10</span>Compte</a><a href="#contact"><span>11</span>Contact</a><a href="#backoffice"><span>12</span>Back-office</a>
+    <a href="#logo"><span>1</span>Logo</a><a href="#couleurs"><span>2</span>Couleurs</a><a href="#typo"><span>3</span>Typographie</a><a href="#composants"><span>4</span>Composants</a><a href="#accueil"><span>5</span>Accueil</a><a href="#produit"><span>6</span>Fiche produit</a><a href="#catalogue"><span>7</span>Catalogue et recherche</a><a href="#panier"><span>8</span>Panier</a><a href="#checkout"><span>9</span>Checkout</a><a href="#compte"><span>10</span>Compte</a><a href="#contact"><span>11</span>Contact</a><a href="#backoffice"><span>12</span>Back-office</a><a href="#backoffice2"><span>13</span>Back-office, gestion</a><a href="#secondaires"><span>14</span>Pages secondaires</a><a href="#emails"><span>15</span>E-mails</a><a href="#rtl"><span>16</span>Droite à gauche</a>
   </nav>
 
   <!-- 1. LOGO -->
@@ -1528,16 +1797,327 @@ code{font-family:var(--f-mono);font-size:.9em}
     </div>
   </section>
 
-  <!-- 13. SUITE -->
+
+  <!-- 13. BACK-OFFICE, SUITE -->
+  <section id="backoffice2">
+    <div class="sec-head">
+      <span class="eyebrow">13 · Maquette · Back-office, gestion au quotidien</span>
+      <h2>Tout ce que Thomas fait sans développeur</h2>
+      <p class="muted">Les écrans qui manquaient au persona administrateur (UC20 à UC26) : connexion avec double authentification, création et modification d'une offre avec confirmation de suppression (cahier p. 19), contenus de l'accueil (p. 5-6), commandes, demandes de support et réponses de l'assistant. Même navigation sombre, mêmes composants que le site, en anglais comme le permet le cahier (p. 24).</p>
+    </div>
+    <div><div class="frame-cap"><span>Desktop · Sign-in, second factor (UC20)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/login/2fa</span></div><div class="bo-login">
+  <div class="side">
+    <svg class="bgx" viewBox="0 0 200 150"><use href="#radar"/></svg>
+    <div class="lockup" style="gap:8px;position:relative"><svg width="30" height="30"><use href="#mark"/></svg><span class="wordmark" style="font-size:22px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;position:relative">
+      <h4>Back-office reserved for the Sentivo team</h4>
+      <p>Every sign-in is logged with its IP address and device. Sessions close after 30 minutes without activity.</p>
+    </div>
+    <span style="font:11px var(--f-mono);color:#6F8590;position:relative">admin.sentivo.com · v1.0</span>
+  </div>
+  <div class="pane"><div class="card">
+    <div class="stepper"><div class="st done"><i></i>Password</div><div class="st cur"><i></i>Second factor</div></div>
+    <h5>Two-step verification</h5>
+    <p style="font-size:13px;color:var(--s-muted);margin:0">Enter the 6-digit code from your authenticator app for <b style="color:var(--s-ink)">thomas@sentivo.com</b>.</p>
+    <div class="otp"><span>3</span><span>0</span><span>7</span><span class="cur"></span><span></span><span></span></div>
+    <span class="cb on"><i></i>Trust this browser for 12 hours</span>
+    <button class="s-btn primary block" type="button" disabled>Verify</button>
+    <div class="or">or</div>
+    <div class="sec-key"><span class="k">⌘</span><span style="flex:1">Use a security key (FIDO2)</span><span class="small">›</span></div>
+    <span class="small" style="text-align:center">Lost your device? Another administrator can reset your second factor. No SMS codes.</span>
+  </div></div>
+</div></div></div><p class="note" style="max-width:760px">Code TOTP d’une application d’authentification ou clé de sécurité FIDO2, jamais de SMS (proposition Q65). Le back-office est sur un sous-domaine séparé, ce qui permet de le filtrer par adresse IP si le client le souhaite.</p></div>
+    <div><div class="frame-cap"><span>Desktop · New product, validation before publishing (UC21)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/products/new</span></div><div class="bo" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span class="on">Products</span><span>Categories</span><span>Homepage</span><small>Sales</small><span>Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span>Messages<em>3</em></span><span>Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><div class="bo-title"><span class="bo-crumb"><a>Products</a> / New product</span><h5>New product</h5></div><div class="row"><button class="s-btn ghost" type="button">Cancel</button><button class="s-btn secondary sm2" type="button">Save as draft</button><button class="s-btn primary sm2" type="button">Publish</button></div></div>
+<div class="alert warn"><span class="ic">!</span><span><b>English description missing.</b> You can publish now: the English site will show the French text until it is translated.</span></div>
+<div class="bo-form">
+  <div class="bo-col">
+    <div class="bo-card"><h6>General</h6>
+      <label class="s-input"><span>Product name<span class="req">*</span></span><span class="s-field focus">Sentivo EDR Business</span></label>
+      <div class="two"><label class="s-input"><span>Category <span class="req">*</span></span><span class="s-field"><span style="flex:1">EDR</span><span>▾</span></span></label><label class="s-input"><span>URL</span><span class="s-field"><span style="white-space:nowrap">sentivo.com/fr/edr/<b style="color:var(--s-ink);font-weight:500">edr-business</b></span></span><span class="help">Generated from the name, editable.</span></label></div>
+    </div>
+    <div class="bo-card"><h6>Description <small>Shown on the product page and in search results</small></h6>
+      <div class="ltabs"><span class="on"><i></i>FR</span><span><i class="miss"></i>EN</span></div>
+      <div class="rte"><div class="tb"><span>B</span><span><i>I</i></span><span class="sep"></span><span>• List</span><span>1. List</span><span class="sep"></span><span>Link</span></div>
+        <div class="bd">Protection des postes et serveurs pour les PME de 50 à 500 salariés. Détection comportementale, isolement d’un poste en un clic et restauration après rançongiciel, pilotés depuis une console unique.</div>
+        <div class="ft"><span>Short summary: first 160 characters</span><span>214 / 2 000</span></div></div>
+    </div>
+    <div class="bo-card"><h6>Technical features <small>Closed list, used by search filters</small></h6>
+      <div class="tags"><span>Windows <em>×</em></span><span>macOS <em>×</em></span><span>Linux <em>×</em></span><span>Ransomware rollback <em>×</em></span><span>Device isolation <em>×</em></span><span class="add">+ Add from list</span></div>
+    </div>
+    <div class="bo-card"><h6>Pricing <small>Prices excl. VAT, in euros</small></h6>
+      <div class="radio" style="flex-direction:row"><span class="on" style="flex:1"><span class="rt">Per device<small>Endpoints, servers</small></span></span><span style="flex:1"><span class="rt">Per user<small>Mailboxes, accounts</small></span></span><span style="flex:1"><span class="rt">Flat fee<small>SOC, services</small></span></span></div>
+      <div class="three"><label class="s-input"><span>Monthly price / device<span class="req">*</span></span><span class="s-field"><span class="price-in" style="flex:1">6,50 <em>€</em></span></span></label><label class="s-input"><span>Annual discount</span><span class="s-field"><span class="price-in" style="flex:1">15 <em>%</em></span></span></label><label class="s-input"><span>Quantity</span><span class="s-field"><span class="price-in" style="flex:1">5 – 1 000 <em>devices</em></span></span><span class="help">Above: quote request</span></label></div>
+      <div class="calc"><span>Yearly price on the site</span><b>5,53 € / device / month, i.e. 66,30 € / year</b></div>
+    </div>
+    <div class="bo-card"><h6>Images <small>1600 × 1000 px · PNG, JPG or WebP · 2 MB max</small></h6>
+      <div class="upl"><div class="im"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><use href="#dash"/></svg><b>COVER</b></div><div class="im"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#shieldgrid"/></svg></div><div class="drop"><b>Drop images</b>or browse</div><div class="drop" style="opacity:.55">Alt text required<br>for each image</div></div>
+    </div>
+  </div>
+  <div class="bo-col">
+    <div class="bo-card"><h6>Availability</h6>
+      <div class="radio"><span class="on"><span class="rt">Available<small>Can be bought right away</small></span></span><span><span class="rt">Maintenance<small>Shown, purchase button disabled</small></span></span><span><span class="rt">Unavailable<small>Shown at the end of lists</small></span></span></div>
+    </div>
+    <div class="bo-card"><h6>Display</h6>
+      <label class="s-input"><span>Priority</span><span class="s-field">4</span><span class="help">1 shows first. Empty: sorted by availability, after prioritised products.</span></label>
+      <div class="toolbar"><span>Show in “Top products”</span><span class="toggle offt"></span></div>
+      <div class="toolbar"><span>Free trial, 30 days</span><span class="toggle"></span></div>
+    </div>
+    <div class="bo-card"><h6>Before publishing</h6>
+      <div class="pw-rules"><span class="ok">Name and category</span><span class="ok">French description</span><span>English description</span><span class="ok">Monthly price</span><span class="ok">Cover image with alt text</span></div>
+    </div>
+  </div>
+</div></div></div></div></div><p class="note" style="max-width:760px">Les champs suivent le cahier (nom, description, catégorie, prix) et nos propositions : description FR et EN, caractéristiques en liste fermée pour alimenter les filtres de recherche, priorité d’affichage, essai gratuit (Q22). Le prix annuel affiché est calculé, pas saisi, pour éviter les incohérences.</p></div>
+    <div><div class="frame-cap"><span>Desktop · Edit product, delete confirmation (UC21)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/products/edr-mobile</span></div><div class="bo has-modal" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span class="on">Products</span><span>Categories</span><span>Homepage</span><small>Sales</small><span>Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span>Messages<em>3</em></span><span>Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><div class="bo-title"><span class="bo-crumb"><a>Products</a> / Sentivo EDR Mobile</span><div class="row"><h5>Sentivo EDR Mobile</h5><span class="badge err">Unavailable</span></div></div><div class="row"><button class="s-btn secondary sm2" type="button">View on site ↗</button><button class="s-btn primary sm2" type="button">Save changes</button></div></div>
+<div class="bo-form">
+  <div class="bo-col">
+    <div class="bo-card"><h6>General</h6>
+      <label class="s-input"><span>Product name<span class="req">*</span></span><span class="s-field">Sentivo EDR Mobile</span></label>
+      <div class="two"><label class="s-input"><span>Category <span class="req">*</span></span><span class="s-field"><span style="flex:1">EDR</span><span>▾</span></span></label><label class="s-input"><span>URL</span><span class="s-field">sentivo.com/fr/edr/edr-mobile</span></label></div>
+    </div>
+    <div class="bo-card"><h6>Description</h6>
+      <div class="ltabs"><span class="on"><i></i>FR</span><span><i></i>EN</span></div>
+      <div class="rte"><div class="tb"><span>B</span><span><i>I</i></span><span class="sep"></span><span>• List</span><span>1. List</span><span class="sep"></span><span>Link</span></div><div class="bd">Protection des smartphones et tablettes de l’entreprise (Android et iOS) contre le phishing et les applications malveillantes.</div></div>
+    </div>
+    <div class="bo-card"><h6>Pricing</h6>
+      <div class="three"><label class="s-input"><span>Monthly price / device</span><span class="s-field"><span class="price-in" style="flex:1">3,20 <em>€</em></span></span></label><label class="s-input"><span>Annual discount</span><span class="s-field"><span class="price-in" style="flex:1">— <em>%</em></span></span></label><label class="s-input"><span>Quantity</span><span class="s-field"><span class="price-in" style="flex:1">5 – 500 <em>devices</em></span></span></label></div>
+    </div>
+  </div>
+  <div class="bo-col">
+    <div class="bo-card"><h6>Activity</h6><dl class="meta-list"><dt>Active subscriptions</dt><dd class="mono">0</dd><dt>Created</dt><dd>04/03/2026</dd><dt>Last change</dt><dd>12/10/2026, Thomas</dd></dl></div>
+    <div class="bo-card dz"><h6>Danger zone</h6><span class="small">Products with active subscriptions can only be withdrawn from sale.</span><div class="row"><button class="s-btn dangerf" type="button">Withdraw from sale</button><button class="s-btn dangerf" type="button">Delete…</button></div></div>
+  </div>
+</div></div><div class="scrim"><div class="modal" role="dialog" aria-label="Delete product">
+  <div class="mh"><span class="ico">!</span><h5>Delete “Sentivo EDR Mobile”?</h5></div>
+  <div class="mb">
+    <p style="margin:0">This product will disappear from the site, search results and the catalogue. This cannot be undone.</p>
+    <ul class="small" style="color:var(--s-ink)"><li>0 active subscriptions, so no customer is affected.</li><li>Past orders and invoices are kept for 10 years.</li></ul>
+    <label class="s-input"><span>Type <b>EDR Mobile</b> to confirm</span><span class="s-field focus">EDR Mobile</span></label>
+  </div>
+  <div class="mf"><button class="s-btn secondary sm2" type="button">Cancel</button><button class="s-btn dangerp" type="button">Delete product</button></div>
+</div></div></div></div></div><p class="note" style="max-width:760px">Suppression en deux temps : bouton dans une zone séparée, puis confirmation où l’on retape le nom. Une offre qui a des abonnés actifs ne peut pas être supprimée, seulement retirée de la vente.</p></div>
+    <div><div class="frame-cap"><span>Desktop · Homepage content (UC22)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/homepage</span></div><div class="bo" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span>Products</span><span>Categories</span><span class="on">Homepage</span><small>Sales</small><span>Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span>Messages<em>3</em></span><span>Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><div class="bo-title"><h5>Homepage</h5><span class="bo-sub">Last published 28/11/2026 at 17:05 by Thomas</span></div><div class="row"><span class="dirty" style="font-size:12px">2 unpublished changes</span><button class="s-btn secondary sm2" type="button">Preview</button><button class="s-btn primary sm2" type="button">Publish</button></div></div>
+<div class="bo-form" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="bo-col">
+    <div class="bo-card"><h6>Carousel <small>3 slides max · drag to reorder</small></h6>
+      <div class="slides"><div class="slide drag"><span class="grip"></span><span class="n">1</span><div class="th"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><use href="#dash"/></svg></div><div class="tx"><b>Une seule console pour vos postes, votre cloud et vos e-mails</b><span class="lk">→ /fr/xdr/xdr-enterprise</span><span>Always on · FR + EN</span></div><span class="toggle"></span><div class="ac"><span>Edit</span></div></div><div class="slide"><span class="grip"></span><span class="n">2</span><div class="th"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#radar"/></svg></div><div class="tx"><b>Un analyste SOC sur votre alerte en moins de 15 minutes</b><span class="lk">→ /fr/soc/soc-24-7</span><span>From 01/12 to 31/12/2026</span></div><span class="toggle"></span><div class="ac"><span>Edit</span></div></div><div class="slide"><span class="grip"></span><span class="n">3</span><div class="th"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#shieldgrid"/></svg></div><div class="tx"><b>EDR Pro : −15 % en formule annuelle</b><span class="lk">→ /fr/edr/edr-pro</span><span>Paused · EN missing</span></div><span class="toggle offt"></span><div class="ac"><span>Edit</span></div></div></div>
+      <span class="small">3 of 3 slides. Recommended image: 1920 × 720 px, text kept in the left half.</span>
+    </div>
+    <div class="bo-card"><h6>Fixed text <small>Under the carousel</small></h6>
+      <div class="ltabs"><span class="on"><i></i>FR</span><span><i></i>EN</span></div>
+      <div class="two" style="grid-template-columns:1fr"><label class="s-input"><span>Title</span><span class="s-field focus">La cybersécurité de niveau SOC, sans équipe dédiée.</span><span class="help">96 / 120 characters</span></label><label class="s-input"><span>Text</span><span class="s-field">Choisissez votre protection, activez-la en ligne et pilotez vos licences depuis votre espace client.</span></label></div>
+    </div>
+    <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="bo-card"><h6>Categories order</h6>
+        <div class="mini-list"><div><span class="grip"></span><span class="sw2" style="background:#009A90"></span>SOC<span class="r">3 products</span></div><div><span class="grip"></span><span class="sw2" style="background:#D9961A"></span>EDR<span class="r">5 products</span></div><div><span class="grip"></span><span class="sw2" style="background:#5A4FA8"></span>XDR<span class="r">2 products</span></div><div><span class="grip"></span><span class="sw2" style="background:#C2547A"></span>Cloud<span class="r">3 products</span></div></div>
+        <span class="small">Name and picture of each category: <span class="s-link">Categories</span>.</span>
+      </div>
+      <div class="bo-card"><h6>Top products <small>4 to 8</small></h6>
+        <div class="mini-list"><div><span class="grip"></span>EDR Pro<span class="r">EDR</span><span class="x">×</span></div><div><span class="grip"></span>SOC 24/7<span class="r">SOC</span><span class="x">×</span></div><div><span class="grip"></span>XDR Enterprise<span class="r">XDR</span><span class="x">×</span></div><div><span class="grip"></span>Cloud Guard<span class="r"><span class="badge warn">Maintenance</span></span><span class="x">×</span></div></div>
+        <span class="s-link small">+ Add a product</span>
+      </div>
+    </div>
+  </div>
+  <div class="bo-col">
+    <div class="prev"><div class="pv-h"><span>LIVE PREVIEW · MOBILE</span><span>FR ▾</span></div><div class="pv-b">
+      <div class="hero"><svg viewBox="0 0 320 200" style="display:block;width:100%;height:auto"><use href="#dash"/></svg><div class="copy"><span class="kicker">Nouveau · XDR Enterprise</span><h4>Une seule console pour vos postes, votre cloud et vos e-mails</h4><p>Corrélation automatique des alertes et réponse en moins de 15 minutes.</p><button class="s-btn primary" type="button">Découvrir</button></div></div>
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+      <div class="fixed-text"><b>La cybersécurité de niveau SOC, sans équipe dédiée.</b><span>Choisissez votre protection, activez-la en ligne et pilotez vos licences depuis votre espace client.</span></div>
+    </div></div>
+    <div class="alert info"><span class="ic">i</span><span>Products in maintenance stay in Top products but their button is disabled on the site.</span></div>
+  </div>
+</div></div></div></div></div><p class="note" style="max-width:760px">Les trois parties du carrousel se réordonnent par glisser-déposer, avec dates de diffusion et aperçu en direct. Les modifications restent en brouillon jusqu’au bouton « Publish ».</p></div>
+    <div><div class="frame-cap"><span>Desktop · Orders (UC24)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/orders?sort=date</span></div><div class="bo" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span>Products</span><span>Categories</span><span>Homepage</span><small>Sales</small><span class="on">Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span>Messages<em>3</em></span><span>Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><h5>Orders</h5><div class="row"><div class="s-field" style="width:260px"><svg width="16" height="16"><use href="#i-search"/></svg>Order no., company, e-mail</div><button class="s-btn secondary sm2" type="button">Export CSV</button></div></div>
+<div class="kpis"><div class="kpi"><span>Orders · November</span><b>214</b><small class="up">▲ 9 % vs October</small></div><div class="kpi"><span>Revenue excl. VAT</span><b>61 480 €</b><small class="up">▲ 12 % vs October</small></div><div class="kpi"><span>Pending SEPA debits</span><b>3</b><small style="color:var(--s-muted)">Cleared in 2 to 5 days</small></div><div class="kpi"><span>Failed payments</span><b>2</b><small class="down">Customers notified</small></div></div>
+<div class="filters"><div class="chips"><span class="chip-f on">All <span class="n">214</span></span><span class="chip-f">Paid</span><span class="chip-f">Pending</span><span class="chip-f">Failed</span><span class="chip-f">Refunded</span></div><span style="flex:1"></span><span class="select">Category: All</span><span class="select">Payment: All</span><span class="select">Last 30 days</span></div>
+<table class="ctable ord"><thead><tr><th class="cbx"><span class="cb"><i></i></span></th><th>Order</th><th class="sort">Date</th><th>Customer</th><th>Items</th><th>Payment</th><th class="num">Excl. VAT</th><th>Status</th></tr></thead><tbody><tr class="sel"><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01482</a></td><td class="small">30/11/2026<span class="sub2">10:42</span></td><td><b>Exemple Industrie SAS</b><span class="sub2">Claire Martin</span></td><td>EDR Pro, SOC, XDR</td><td class="mono" style="color:var(--s-muted)">Visa ••1881</td><td class="num">5 730,00 €</td><td><span class="badge ok">Paid</span></td></tr><tr><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01481</a></td><td class="small">30/11/2026<span class="sub2">09:15</span></td><td><b>Laboratoires Morel</b><span class="sub2">Karim Benali</span></td><td>XDR Enterprise × 120</td><td class="mono" style="color:var(--s-muted)">SEPA ••0412</td><td class="num">1 788,00 €</td><td><span class="badge ok">Paid</span></td></tr><tr><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01480</a></td><td class="small">29/11/2026<span class="sub2">18:03</span></td><td><b>Transports Barbier</b><span class="sub2">Julie Barbier</span></td><td>EDR Essentials × 12</td><td class="mono" style="color:var(--s-muted)">SEPA ••7730</td><td class="num">588,00 €</td><td><span class="badge warn">Pending</span></td></tr><tr><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01479</a></td><td class="small">29/11/2026<span class="sub2">14:27</span></td><td><b>Mairie de Vénissieux</b><span class="sub2">Paul Girard</span></td><td>Cloud Guard × 300</td><td class="mono" style="color:var(--s-muted)">Visa ••0077</td><td class="num">1 260,00 €</td><td><span class="badge ok">Paid</span></td></tr><tr><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01478</a></td><td class="small">28/11/2026<span class="sub2">11:50</span></td><td><b>Atelier Nordique</b><span class="sub2">Lena Vogt</span></td><td>EDR Pro × 10</td><td class="mono" style="color:var(--s-muted)">Amex ••3005</td><td class="num">757,00 €</td><td><span class="badge neutral">Refunded</span></td></tr><tr><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01477</a></td><td class="small">28/11/2026<span class="sub2">08:31</span></td><td><b>Cabinet Leroy</b><span class="sub2">Sophie Leroy</span></td><td>EDR Essentials × 12</td><td class="mono" style="color:var(--s-muted)">Visa ••4242</td><td class="num">588,00 €</td><td><span class="badge err">Failed</span></td></tr><tr><td><span class="cb"><i></i></span></td><td class="mono"><a>SNT-2026-01476</a></td><td class="small">27/11/2026<span class="sub2">16:12</span></td><td><b>Alpes Industrie</b><span class="sub2">Karim Benali</span></td><td>SOC 24/7</td><td class="mono" style="color:var(--s-muted)">SEPA ••1290</td><td class="num">890,00 €</td><td><span class="badge ok">Paid</span></td></tr></tbody></table>
+<div class="toolbar small"><span>7 of 214 orders · amounts excl. VAT</span><div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>31</span><span>›</span></div></div></div></div></div></div><p class="note" style="max-width:760px">Liste triable et filtrable, montants HT comme le tableau de bord (Q62). Les échecs de paiement et les prélèvements SEPA en attente sont visibles d’un coup d’œil.</p></div>
+    <div><div class="frame-cap"><span>Desktop · Order detail (UC24)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/orders/SNT-2026-01482</span></div><div class="bo" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span>Products</span><span>Categories</span><span>Homepage</span><small>Sales</small><span class="on">Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span>Messages<em>3</em></span><span>Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><div class="bo-title"><span class="bo-crumb"><a>Orders</a> / SNT-2026-01482</span><div class="row"><h5>Order SNT-2026-01482</h5><span class="badge ok">Paid</span></div><span class="bo-sub">Placed on 30/11/2026 at 10:42 · paid by card</span></div><div class="row"><button class="s-btn secondary sm2" type="button">Resend invoice</button><button class="s-btn secondary sm2" type="button">Invoice PDF</button><button class="s-btn primary sm2" type="button">Refund in Stripe ↗</button></div></div>
+<div class="bo-form" style="grid-template-columns:minmax(0,1fr) 300px">
+  <div class="bo-col">
+    <div class="bo-card"><h6>Items</h6>
+      <table class="lines"><thead><tr><th>Product</th><th>Billing</th><th class="num">Qty</th><th class="num">Unit / month</th><th class="num">Excl. VAT</th></tr></thead><tbody>
+        <tr><td><b>Sentivo EDR Pro</b><span class="sub2">EDR · per device</span></td><td>Yearly, −15 %</td><td class="num">50</td><td class="num">7,57 €</td><td class="num">4 542,00 €</td></tr>
+        <tr><td><b>Sentivo SOC 24/7</b><span class="sub2">SOC · flat fee</span></td><td>Monthly</td><td class="num">1</td><td class="num">890,00 €</td><td class="num">890,00 €</td></tr>
+        <tr><td><b>Sentivo XDR Enterprise</b><span class="sub2">XDR · per user</span></td><td>Monthly</td><td class="num">20</td><td class="num">14,90 €</td><td class="num">298,00 €</td></tr>
+      </tbody></table>
+      <div class="sum"><div><span>Total excl. VAT</span><b>5 730,00 €</b></div><div><span>VAT 20 %</span><b>1 146,00 €</b></div><div class="g"><span>Total incl. VAT</span><b>6 876,00 €</b></div></div>
+    </div>
+    <div class="bo-card"><h6>Subscriptions created <small>Changes are made by the customer, refunds in Stripe</small></h6>
+      <table class="ctable" style="border:0"><thead><tr><th>Subscription</th><th>Product</th><th>Renewal</th><th>Auto</th><th>Status</th></tr></thead><tbody>
+        <tr><td class="mono">sub_48213</td><td>EDR Pro · 50</td><td class="small">30/11/2027</td><td><span class="toggle"></span></td><td><span class="badge ok">Active</span></td></tr>
+        <tr><td class="mono">sub_48214</td><td>SOC 24/7</td><td class="small">30/12/2026</td><td><span class="toggle"></span></td><td><span class="badge ok">Active</span></td></tr>
+        <tr><td class="mono">sub_48215</td><td>XDR · 20 users</td><td class="small">30/12/2026</td><td><span class="toggle offt"></span></td><td><span class="badge warn">Ends 30/12</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="bo-col">
+    <div class="bo-card"><h6>Customer <span class="s-link small" style="font-weight:500">Open →</span></h6>
+      <div class="cust"><span class="av2">CM</span><div><b style="font-size:14px">Claire Martin</b><div class="small">claire.martin@exemple-industrie.fr</div></div></div>
+      <dl class="meta-list"><dt>Company</dt><dd>Exemple Industrie SAS</dd><dt>SIREN</dt><dd class="mono">812 345 678</dd><dt>VAT no.</dt><dd class="mono">FR12 812345678</dd><dt>Billing address</dt><dd>14 rue de la Mécanique<br>69007 Lyon, France</dd><dt>Customer since</dt><dd>14/03/2025 · 4 orders</dd></dl>
+    </div>
+    <div class="bo-card"><h6>Payment <span class="stripe-tag">stripe</span></h6>
+      <dl class="meta-list"><dt>Method</dt><dd>Visa •••• 1881</dd><dt>3-D Secure</dt><dd><span class="badge ok">Passed</span></dd><dt>Payment ID</dt><dd class="mono">pi_3QF…k2Ld</dd><dt>Fee</dt><dd class="mono">96,51 €</dd></dl>
+    </div>
+    <div class="bo-card"><h6>History</h6>
+      <div class="tl2"><div><span><b>Order placed</b><small>30/11 · 10:42</small></span></div><div><span><b>Payment accepted</b><small>30/11 · 10:42 · Stripe</small></span></div><div><span><b>Invoice sent</b><small>30/11 · 10:43 · claire.martin@…</small></span></div><div><span><b>Licences created</b><small>30/11 · 10:43 · 50 EDR, 20 XDR, 1 SOC</small></span></div><div class="mute"><span><b>SOC welcome call</b><small>Planned 01/12 · 14:00</small></span></div></div>
+    </div>
+  </div>
+</div></div></div></div></div><p class="note" style="max-width:760px">Consultation et renvoi de facture dans le back-office ; le remboursement se fait dans Stripe (proposition Q60), le bouton y renvoie directement.</p></div>
+    <div><div class="frame-cap"><span>Desktop · Support requests (UC25)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/messages/MSG-0347</span></div><div class="bo" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span>Products</span><span>Categories</span><span>Homepage</span><small>Sales</small><span>Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span class="on">Messages<em>3</em></span><span>Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><h5>Messages</h5><div class="row"><div class="chips"><span class="chip-f on">Open <span class="n">3</span></span><span class="chip-f">Waiting on customer <span class="n">2</span></span><span class="chip-f">Closed</span></div><span class="select">Assigned: Anyone</span></div></div>
+<div class="inbox">
+  <div class="ib-list">
+    <div class="hd"><div class="s-field" style="flex:1;padding:8px 10px;font-size:13px"><svg width="14" height="14"><use href="#i-search"/></svg>Search messages</div></div>
+    <div class="ib-item on unread"><div class="l1"><b>Sophie Leroy</b><span>15:12</span></div><span class="sj">Facture de novembre introuvable</span><span class="ex">Je ne trouve pas la facture de mon abonnement EDR…</span><div class="l3"><span class="src bot">Assistant</span><span class="badge warn">Open · 2 h</span></div></div><div class="ib-item unread"><div class="l1"><b>Karim Benali</b><span>11:40</span></div><span class="sj">Ajouter 20 postes en cours d’année</span><span class="ex">Bonjour, nous ouvrons un nouveau site à Grenoble…</span><div class="l3"><span class="src">Contact form</span><span class="badge warn">Open · 5 h</span></div></div><div class="ib-item"><div class="l1"><b>Lena Vogt</b><span>Yesterday</span></div><span class="sj">XDR trial: can we extend by 15 days?</span><span class="ex">Our pilot started late because of the holidays…</span><div class="l3"><span class="src">Contact form</span><span class="badge warn">Open · 1 d</span></div></div><div class="ib-item"><div class="l1"><b>Paul Girard</b><span>Yesterday</span></div><span class="sj">Mandat SEPA à mettre à jour</span><span class="ex">Notre trésorerie a changé de banque…</span><div class="l3"><span class="src bot">Assistant</span><span class="badge info">Waiting on customer</span></div></div><div class="ib-item"><div class="l1"><b>Julie Barbier</b><span>09/12</span></div><span class="sj">Prélèvement en attente</span><span class="ex">Le prélèvement de la commande 01480…</span><div class="l3"><span class="src">Contact form</span><span class="badge info">Waiting on customer</span></div></div>
+  </div>
+  <div class="ib-thread">
+    <div class="th-h" style="flex-direction:column;align-items:stretch;gap:8px"><h6>Facture de novembre introuvable</h6><div class="toolbar"><div class="meta" style="margin:0"><span>Sophie Leroy · Cabinet Leroy</span><span class="mono">#MSG-0347</span></div><div class="row" style="flex-wrap:nowrap"><span class="select">Inès (support)</span><span class="select">Open</span></div></div></div>
+    <div class="th-b">
+      <div class="botlog"><b>Before the transfer · conversation with the assistant</b><span>“Où trouver ma facture ?” → answer <i>Mes commandes &gt; Facture PDF</i> · rated <b style="font:inherit;letter-spacing:0;text-transform:none;color:var(--s-err)">not helpful</b></span><span>Customer chose “Parler à un conseiller”.</span></div>
+      <div class="msg"><span class="av2 am s">SL</span><div class="bx"><span>Bonjour, je ne trouve pas la facture de novembre pour l’EDR Essentials, la ligne n’apparaît pas dans Mes commandes. Mon comptable en a besoin avant vendredi. Merci !</span><small>sophie@cabinet-leroy.fr · from mobile</small></div></div>
+      <div class="alert info"><span class="ic">i</span><span>The November payment failed (order SNT-2026-01477, card expired). No invoice was issued.</span></div>
+    </div>
+    <div class="reply">
+      <div class="box">Bonjour Madame Leroy, le paiement de novembre n’a pas abouti car votre carte a expiré : aucune facture n’a donc été émise. Vous pouvez mettre à jour votre carte dans Mon compte &gt; Moyens de paiement, puis…</div>
+      <span class="small">Sent by e-mail from support@sentivo.com. The customer answers by e-mail, the reply lands here.</span><div class="row2"><span class="grow"></span><button class="s-btn ghost" type="button" style="font-size:13px;color:var(--s-teal)">+ FAQ answer</button><button class="s-btn secondary sm2" type="button">Send and close</button><button class="s-btn primary sm2" type="button">Send</button></div>
+    </div>
+  </div>
+</div></div></div></div></div><p class="note" style="max-width:760px">Les demandes viennent du formulaire de contact et de l’assistant (« Parler à un conseiller »). La conversation avec l’assistant est jointe, la réponse part par e-mail (Q55, pas de chat en direct en V1).</p></div>
+    <div><div class="frame-cap"><span>Desktop · Chatbot FAQ (UC26)</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">admin.sentivo.com/chatbot-faq</span></div><div class="bo" style="min-height:0"><aside class="bo-side"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:19px;color:#E6EDEF">sentivo</span><span style="font:500 9px var(--f-mono);color:#6F8590;letter-spacing:.1em">ADMIN</span></div><small>Overview</small><span>Dashboard</span><small>Catalog</small><span>Products</span><span>Categories</span><span>Homepage</span><small>Sales</small><span>Orders</span><span>Subscriptions</span><span>Customers</span><small>Support</small><span>Messages<em>3</em></span><span class="on">Chatbot FAQ</span><small>Settings</small><span>Admins &amp; 2FA</span></aside><div class="bo-main"><div class="bo-top"><div class="bo-title"><h5>Chatbot FAQ</h5><span class="bo-sub">Guided answers written by the team. No generative AI in V1.</span></div><div class="row"><span class="select">Language: FR</span><button class="s-btn primary sm2" type="button">+ New question</button></div></div>
+<div class="kpis"><div class="kpi"><span>Conversations · 30 days</span><b>1 284</b><small class="up">▲ 6 %</small></div><div class="kpi"><span>Solved without a human</span><b>78 %</b><small class="up">▲ 3 pts</small></div><div class="kpi"><span>Sent to support</span><b>9 %</b><small style="color:var(--s-muted)">116 requests</small></div><div class="kpi"><span>Questions with no answer</span><b>23</b><small class="down">Review below</small></div></div>
+<div class="faq-ed">
+  <div class="bo-col">
+    <div style="background:var(--s-white);border:1px solid var(--s-line);border-radius:8px;overflow:hidden">
+      <div class="fq hd"><span></span><span>Question</span><span>Helpful</span><span class="num">Shown</span></div>
+      <div class="fq-group">Subscriptions</div>
+      <div class="fq"><span class="grip"></span><div class="q"><b>Comment ajouter des appareils à mon abonnement ?</b><span>4 phrasings</span></div><div style="display:flex;flex-direction:column;gap:4px"><span class="num" style="text-align:left">91 %</span><div class="hbar"><i style="width:91%"></i></div></div><span class="num">312</span></div><div class="fq"><span class="grip"></span><div class="q"><b>Puis-je passer de mensuel à annuel ?</b><span>3 phrasings</span></div><div style="display:flex;flex-direction:column;gap:4px"><span class="num" style="text-align:left">88 %</span><div class="hbar"><i style="width:88%"></i></div></div><span class="num">204</span></div><div class="fq"><span class="grip"></span><div class="q"><b>Comment résilier un abonnement ?</b><span>5 phrasings</span></div><div style="display:flex;flex-direction:column;gap:4px"><span class="num" style="text-align:left">72 %</span><div class="hbar"><i style="width:72%"></i></div></div><span class="num">118</span></div>
+      <div class="fq-group">Payment and invoices</div>
+      <div class="fq on"><span class="grip"></span><div class="q"><b>Quels moyens de paiement acceptez-vous ?</b><span>6 phrasings</span></div><div style="display:flex;flex-direction:column;gap:4px"><span class="num" style="text-align:left">94 %</span><div class="hbar"><i style="width:94%"></i></div></div><span class="num">286</span></div><div class="fq"><span class="grip"></span><div class="q"><b>Où trouver mes factures ?</b><span>4 phrasings</span></div><div style="display:flex;flex-direction:column;gap:4px"><span class="num" style="text-align:left">61 %</span><div class="hbar"><i class="w" style="width:61%"></i></div></div><span class="num">173</span></div>
+      <div class="fq-group">Installation</div>
+      <div class="fq"><span class="grip"></span><div class="q"><b>Comment installer l’agent EDR ?</b><span>3 phrasings</span></div><div style="display:flex;flex-direction:column;gap:4px"><span class="num" style="text-align:left">83 %</span><div class="hbar"><i style="width:83%"></i></div></div><span class="num">141</span></div>
+    </div>
+    <div class="bo-card"><h6>Questions with no answer <small>Asked by visitors, last 30 days</small></h6>
+      <div class="miss-q"><div><span>« Est-ce que vous faites des devis pour 2 000 postes ? »</span><span class="n">× 9</span><span class="s-link small">Create answer</span></div><div><span>« Le SOC couvre-t-il les week-ends ? »</span><span class="n">× 6</span><span class="s-link small">Create answer</span></div><div><span>« Compatible Windows Server 2012 ? »</span><span class="n">× 4</span><span class="s-link small">Create answer</span></div></div>
+    </div>
+  </div>
+  <div class="bo-col">
+    <div class="bo-card"><h6>Edit answer <span class="badge ok">Published</span></h6>
+      <div class="ltabs"><span class="on"><i></i>FR</span><span><i></i>EN</span></div>
+      <label class="s-input"><span>Question</span><span class="s-field">Quels moyens de paiement acceptez-vous ?</span></label>
+      <label class="s-input">Other phrasings<div class="tags"><span>payer par virement <em>×</em></span><span>carte acceptée <em>×</em></span><span>SEPA <em>×</em></span><span class="add">+ Add</span></div></label>
+      <label class="s-input">Answer<div class="rte"><div class="bd" style="min-height:0">Carte bancaire (Visa, Mastercard, American Express) et prélèvement SEPA. Les paiements sont traités par Stripe.</div></div></label>
+      <label class="s-input">Follow-up buttons<div class="tags"><span>Ajouter une carte <em>×</em></span><span>Parler à un conseiller <em>×</em></span></div></label>
+      <div class="row" style="justify-content:flex-end"><button class="s-btn ghost" type="button" style="font-size:13px">Cancel</button><button class="s-btn primary sm2" type="button">Save</button></div>
+    </div>
+    <div class="pv-chat"><div class="ch"><svg width="20" height="20" style="--mk-bg:#0B6B6B"><use href="#mark"/></svg>Preview</div><div class="cb-body"><div class="bub me">Quels moyens de paiement acceptez-vous ?</div><div class="bub bot">Carte bancaire (Visa, Mastercard, American Express) et prélèvement SEPA. Les paiements sont traités par Stripe.</div><div class="quick"><span>Ajouter une carte</span><span>Parler à un conseiller</span></div></div></div>
+  </div>
+</div></div></div></div></div><p class="note" style="max-width:760px">Chaque réponse a plusieurs formulations reconnues et des boutons de suite. Le taux « Helpful » vient du vote en fin de réponse ; les questions sans réponse donnent la liste des prochaines réponses à écrire.</p></div>
+  </section>
+
+  <!-- 14. PAGES SECONDAIRES -->
+  <section id="secondaires">
+    <div class="sec-head">
+      <span class="eyebrow">14 · Maquette · Pages secondaires</span>
+      <h2>Les écrans qu'on ne voit que quand quelque chose coince</h2>
+      <p class="muted">Mot de passe oublié en trois écrans (cahier p. 14 : lien sécurisé valable 24 heures), page introuvable et incident technique. Chaque page d'erreur propose une sortie et rassure sur l'essentiel : les services de sécurité du client continuent de tourner.</p>
+    </div>
+    <div class="phones">
+      <div><div class="frame-cap"><span>Mot de passe oublié · demande</span></div><div class="phone s"><div class="screen short"><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="m-head"><div class="top"><div class="lockup" style="gap:7px"><svg width="28" height="28"><use href="#mark"/></svg><span class="wordmark" style="font-size:21px">sentivo</span></div><div class="icons"><span class="icon-btn"><svg width="22" height="22"><use href="#i-search"/></svg></span><span class="cart"><svg width="22" height="22"><use href="#i-cart"/></svg><span class="dot"></span></span><span class="icon-btn"><svg width="22" height="22"><use href="#i-menu"/></svg></span></div></div></div><div class="m-body" style="gap:14px"><span class="s-link" style="font-size:13px;text-decoration:none">← Retour à la connexion</span>
+  <span class="h-step">Mot de passe oublié</span>
+  <p style="font-size:14px">Saisissez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+  <div class="form"><label class="s-input"><span>E-mail professionnel</span><span class="s-field focus">claire.martin@exemple-industrie.fr</span></label><button class="s-btn primary block" type="button">Envoyer le lien</button></div>
+  <div class="alert info"><span class="ic">i</span><span>Le lien est valable 24 heures et ne fonctionne qu’une fois.</span></div>
+  <div style="border-top:1px solid var(--s-line);padding-top:14px;text-align:center;font-size:13px">Vous n’avez plus accès à cette adresse ? <span class="s-link">Contactez le support</span></div>
+</div></div></div></div>
+      <div><div class="frame-cap"><span>Mot de passe oublié · lien envoyé</span></div><div class="phone s"><div class="screen short"><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="m-head"><div class="top"><div class="lockup" style="gap:7px"><svg width="28" height="28"><use href="#mark"/></svg><span class="wordmark" style="font-size:21px">sentivo</span></div><div class="icons"><span class="icon-btn"><svg width="22" height="22"><use href="#i-search"/></svg></span><span class="cart"><svg width="22" height="22"><use href="#i-cart"/></svg><span class="dot"></span></span><span class="icon-btn"><svg width="22" height="22"><use href="#i-menu"/></svg></span></div></div></div><div class="m-body" style="gap:16px;align-items:stretch"><span class="s-link" style="font-size:13px;text-decoration:none">← Retour à la connexion</span>
+  <div class="mailmark"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="#0B6B6B" stroke-width="1.8"/><path d="M3.8 7 L12 13 L20.2 7" fill="none" stroke="#0B6B6B" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+  <div style="text-align:center;display:flex;flex-direction:column;gap:8px"><span class="h-step">Vérifiez votre boîte mail</span><p style="font-size:14px;margin:0 auto">Si un compte existe pour <b>claire.martin@exemple-industrie.fr</b>, vous allez recevoir un lien de réinitialisation dans quelques minutes.</p></div>
+  <div class="recap-block"><h6>Rien reçu ?</h6><ul class="dotlist"><li>Regardez dans les courriers indésirables.</li><li>Vérifiez l’orthographe de l’adresse.</li><li>Le lien expire dans 24 heures.</li></ul></div>
+  <button class="s-btn secondary block" type="button" disabled>Renvoyer le lien dans 0:42</button>
+  <button class="s-btn primary block" type="button">Ouvrir ma messagerie</button>
+</div></div></div><p class="note">Le message est le même que l’adresse existe ou non, pour ne pas révéler quels e-mails ont un compte.</p></div>
+      <div><div class="frame-cap"><span>Nouveau mot de passe</span></div><div class="phone s"><div class="screen short"><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="m-head"><div class="top"><div class="lockup" style="gap:7px"><svg width="28" height="28"><use href="#mark"/></svg><span class="wordmark" style="font-size:21px">sentivo</span></div><span class="lockline">🔒 Lien sécurisé</span></div></div><div class="m-body" style="gap:14px">
+  <span class="h-step">Choisissez un nouveau mot de passe</span>
+  <p class="small" style="font-size:13px">Pour le compte <b style="color:var(--s-ink)">claire.martin@exemple-industrie.fr</b>. Lien valable jusqu’au 12/12/2026 à 15:42.</p>
+  <div class="form"><label class="s-input"><span>Nouveau mot de passe</span><span class="s-field focus"><span style="flex:1">R0uge-Gorge#26</span><span class="small">Masquer</span></span></label>
+    <div class="meter"><i class="on" style="background:var(--s-ok)"></i><i class="on" style="background:var(--s-ok)"></i><i class="on" style="background:var(--s-ok)"></i><i class="on" style="background:var(--s-ok)"></i></div>
+    <div class="pw-rules"><span class="ok">8 caractères minimum</span><span class="ok">Une majuscule et une minuscule</span><span class="ok">Un chiffre</span><span class="ok">Un caractère spécial (!, ?, #…)</span></div>
+    <label class="s-input"><span>Confirmer le mot de passe</span><span class="s-field"><span style="flex:1">••••••••••••••</span><span style="color:var(--s-ok);font-weight:600">✓</span></span></label>
+    <span class="cb on"><i></i><span style="font-size:13px">Déconnecter mes autres appareils</span></span>
+    <button class="s-btn primary block" type="button">Enregistrer et me connecter</button>
+  </div>
+</div></div></div><p class="note">Mêmes règles et même jauge qu’à l’inscription. Les autres sessions sont fermées par défaut.</p></div>
+      <div><div class="frame-cap"><span>Erreur 404</span></div><div class="phone s"><div class="screen short" style="position:relative"><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="m-head"><div class="top"><div class="lockup" style="gap:7px"><svg width="28" height="28"><use href="#mark"/></svg><span class="wordmark" style="font-size:21px">sentivo</span></div><div class="icons"><span class="icon-btn"><svg width="22" height="22"><use href="#i-search"/></svg></span><span class="cart"><svg width="22" height="22"><use href="#i-cart"/></svg><span class="dot"></span></span><span class="icon-btn"><svg width="22" height="22"><use href="#i-menu"/></svg></span></div></div></div><div class="m-body" style="gap:16px;padding-bottom:84px">
+  <div class="err-ill"><span class="code">ERREUR 404</span><svg viewBox="0 0 320 180" aria-label="radar vide"><rect width="320" height="180" fill="#0B1620"/><g fill="none" stroke="#1F3A44" stroke-width="1"><circle cx="160" cy="96" r="26"/><circle cx="160" cy="96" r="52"/><circle cx="160" cy="96" r="78"/><circle cx="160" cy="96" r="104"/><line x1="40" y1="96" x2="280" y2="96"/><line x1="160" y1="0" x2="160" y2="180"/></g><path d="M160 96 L160 18 A78 78 0 0 1 227.5 57 Z" fill="#3BB3AE" fill-opacity=".16"/><circle cx="160" cy="96" r="4" fill="#3BB3AE"/><circle cx="236" cy="140" r="5" fill="none" stroke="#E3A32B" stroke-width="2" stroke-dasharray="3 2"/><text x="248" y="146" fill="#E3A32B" font-family="IBM Plex Mono" font-size="13" font-weight="500">?</text></svg></div>
+  <span class="h-step">Cette page a quitté le radar</span>
+  <p style="font-size:14px;margin:0">Le lien est peut-être ancien, ou l’adresse contient une faute de frappe. Vos abonnements ne sont pas concernés.</p>
+  <div class="s-field"><svg width="16" height="16"><use href="#i-search"/></svg>Rechercher EDR, XDR, SOC…</div>
+  <div class="links-l"><span>Accueil<em>→</em></span><span>Toutes les solutions<em>→</em></span><span>Mon espace client<em>→</em></span><span>Nous contacter<em>→</em></span></div>
+</div><span class="fab">Une question ?</span></div></div></div>
+    </div>
+    <div><div class="frame-cap"><span>Desktop · Erreur 500, incident technique</span></div><div class="scroll-x"><div class="browser s" style="width:1082px"><div class="bar"><i></i><i></i><i></i><span class="url">sentivo.com/fr/compte/abonnements</span></div><div class="desk" style="height:auto"><div class="d-head"><div class="in"><div class="lockup" style="gap:8px"><svg width="30" height="30"><use href="#mark"/></svg><span class="wordmark" style="font-size:23px">sentivo</span></div><nav class="d-nav"><a>Accueil</a><a>Catégories ▾</a><a>Recherche avancée</a><a>Contact</a></nav><div class="s-field"><svg width="16" height="16"><use href="#i-search"/></svg>Rechercher EDR, XDR, SOC…</div><div class="acts"><span class="lang">FR</span><span class="icon-btn"><svg width="22" height="22"><use href="#i-user"/></svg></span><span class="cart"><svg width="22" height="22"><use href="#i-cart"/></svg><span class="dot"></span></span></div></div></div><div class="err-desk">
+  <div class="copy"><span class="eyebrow" style="color:var(--s-err)">Erreur 500 · incident technique</span><h4>Cette page ne répond pas pour le moment</h4><p>Nos équipes sont prévenues automatiquement. Vos services de sécurité ne sont pas touchés : ils tournent sur une infrastructure séparée du site.</p><div class="row"><button class="s-btn primary" type="button">Réessayer</button><button class="s-btn secondary" type="button">Retour à l’accueil</button></div><span class="ref">Référence de l’incident : 7F3A-2C91 · 11/12/2026 15:42</span></div>
+  <div class="status-l"><div><span>État des services</span><span>status.sentivo.com</span></div><div><span>Site et espace client</span><span class="badge warn">Perturbé</span></div><div><span>Paiement et commandes</span><span class="badge ok">Opérationnel</span></div><div><span>Consoles EDR, XDR et Cloud</span><span class="badge ok">Opérationnel</span></div><div><span>SOC 24/7 et ligne d’urgence</span><span class="badge ok">Opérationnel</span></div></div>
+</div></div></div></div><p class="note" style="max-width:760px">La référence de l’incident permet au support de retrouver l’erreur dans les journaux. L’état des services vient d’une page de statut externe, pour rester visible même si le site tombe.</p></div>
+  </section>
+
+  <!-- 15. E-MAILS -->
+  <section id="emails">
+    <div class="sec-head">
+      <span class="eyebrow">15 · Maquette · E-mails transactionnels</span>
+      <h2>Des e-mails courts, qui disent quoi faire</h2>
+      <p class="muted">Largeur de 600 px, lisible dans Outlook comme sur mobile. En-tête nuit avec le logo, un seul bouton principal, pas d'images indispensables à la compréhension. Les e-mails de sécurité donnent l'origine de la demande pour qu'on repère une tentative suspecte.</p>
+    </div>
+    <div><div class="frame-cap"><span>E-mail · Confirmation de commande (cahier p. 12)</span></div><div class="scroll-x"><div class="browser s mail" style="width:762px"><div class="bar"><i></i><i></i><i></i><span class="url">Objet : Commande SNT-2026-01482 confirmée</span></div><div class="mailbox"><div class="mail-w"><div class="mail-pre"><span>De : <b style="color:#0F1B26">Sentivo &lt;commandes@sentivo.com&gt;</b></span><span>11/12/2026</span></div><div class="mail-c"><div class="mail-hd"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:20px;color:#E6EDEF">sentivo</span></div><span>Commande confirmée</span></div><div class="mail-bd"><h4>Merci Claire, votre commande est confirmée</h4>
+<p>Vos licences sont actives. La facture <b class="mono">SNT-2026-01482.pdf</b> est jointe à cet e-mail et disponible dans votre espace client.</p>
+<div class="mail-box"><div class="r"><span><span class="rt">Sentivo EDR Pro<small>Annuel, −15 % · 50 appareils</small></span></span><b>4 542,00 €</b></div><div class="r"><span><span class="rt">Sentivo SOC 24/7<small>Mensuel · forfait</small></span></span><b>890,00 €</b></div><div class="r"><span><span class="rt">Sentivo XDR Enterprise<small>Mensuel · 20 utilisateurs</small></span></span><b>298,00 €</b></div><div class="r" style="border-top:1px solid var(--s-line);padding-top:8px"><span>Total HT</span><b>5 730,00 €</b></div><div class="r"><span>TVA 20 %</span><b>1 146,00 €</b></div><div class="r g"><span>Payé par Visa •••• 1881</span><b>6 876,00 € TTC</b></div></div>
+<div class="mail-steps"><div><i>1</i><b>Déployer l’agent</b>Lien d’installation dans votre console.</div><div><i>2</i><b>Appel d’accueil SOC</b>Un analyste vous appelle sous 24 h ouvrées.</div><div><i>3</i><b>Gérer vos licences</b>Ajoutez des appareils à tout moment.</div></div>
+<button class="s-btn primary" type="button">Voir ma commande</button></div><div class="mail-ft"><span>Vous recevez cet e-mail parce que vous avez passé commande sur sentivo.com. C’est un e-mail de service : il n’y a pas de lien de désinscription.</span><span>Sentivo SAS · 21 quai Rambaud, 69002 Lyon · <a>Centre d’aide</a> · <a>Confidentialité</a></span></div></div></div></div></div></div></div>
+    <div><div class="frame-cap"><span>E-mail · Code de vérification (checkout, étape 1)</span></div><div class="scroll-x"><div class="browser s mail" style="width:762px"><div class="bar"><i></i><i></i><i></i><span class="url">Objet : Votre code de vérification : 482 917</span></div><div class="mailbox"><div class="mail-w"><div class="mail-pre"><span>De : <b style="color:#0F1B26">Sentivo &lt;securite@sentivo.com&gt;</b></span><span>11/12/2026</span></div><div class="mail-c"><div class="mail-hd"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:20px;color:#E6EDEF">sentivo</span></div><span>Vérification</span></div><div class="mail-bd"><h4>Votre code de vérification</h4>
+<p>Bonjour Claire, saisissez ce code sur sentivo.com pour vérifier votre adresse e-mail et poursuivre votre commande.</p>
+<div class="mail-code"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span>7</span></div>
+<p class="small" style="text-align:center;margin:0 auto">Ce code expire dans 10 minutes, à 15:52.</p>
+<div class="mail-warn"><b>!</b><span>Sentivo ne vous demandera jamais ce code par téléphone ou par chat. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : sans le code, personne ne peut utiliser votre adresse.</span></div></div><div class="mail-ft"><span>Demande faite le 11/12/2026 à 15:42 depuis Lyon, France (Chrome, Windows).</span><span>Sentivo SAS · 21 quai Rambaud, 69002 Lyon · <a>Centre d’aide</a> · <a>Confidentialité</a></span></div></div></div></div></div></div></div>
+    <div><div class="frame-cap"><span>E-mail · Réinitialisation du mot de passe (cahier p. 14)</span></div><div class="scroll-x"><div class="browser s mail" style="width:762px"><div class="bar"><i></i><i></i><i></i><span class="url">Objet : Réinitialisation de votre mot de passe</span></div><div class="mailbox"><div class="mail-w"><div class="mail-pre"><span>De : <b style="color:#0F1B26">Sentivo &lt;securite@sentivo.com&gt;</b></span><span>11/12/2026</span></div><div class="mail-c"><div class="mail-hd"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:20px;color:#E6EDEF">sentivo</span></div><span>Sécurité du compte</span></div><div class="mail-bd"><h4>Réinitialisez votre mot de passe</h4>
+<p>Bonjour Claire, nous avons reçu une demande de réinitialisation pour le compte <b>claire.martin@exemple-industrie.fr</b>. Le bouton ci-dessous vous permet de choisir un nouveau mot de passe.</p>
+<button class="s-btn primary" type="button">Choisir un nouveau mot de passe</button>
+<p class="small" style="margin:0">Le lien est valable 24 heures, jusqu’au 12/12/2026 à 15:42, et ne fonctionne qu’une fois. Si le bouton ne marche pas, copiez cette adresse : <span class="mono" style="color:var(--s-teal);word-break:break-all">https://sentivo.com/fr/reinitialiser?t=8f2c…</span></p>
+<div class="mail-warn"><b>!</b><span>Vous n’avez rien demandé ? Votre mot de passe actuel reste valable. Par précaution, <span class="s-link">prévenez notre équipe</span>.</span></div></div><div class="mail-ft"><span>Demande faite le 11/12/2026 à 15:42 depuis Lyon, France (Safari, iPhone).</span><span>Sentivo SAS · 21 quai Rambaud, 69002 Lyon · <a>Centre d’aide</a> · <a>Confidentialité</a></span></div></div></div></div></div></div></div>
+    <div><div class="frame-cap"><span>E-mail · Rappel de renouvellement, 30 jours avant</span></div><div class="scroll-x"><div class="browser s mail" style="width:762px"><div class="bar"><i></i><i></i><i></i><span class="url">Objet : Votre abonnement EDR Pro se renouvelle le 10/01/2027</span></div><div class="mailbox"><div class="mail-w"><div class="mail-pre"><span>De : <b style="color:#0F1B26">Sentivo &lt;abonnements@sentivo.com&gt;</b></span><span>11/12/2026</span></div><div class="mail-c"><div class="mail-hd"><div class="lockup" style="gap:8px"><svg width="26" height="26"><use href="#mark"/></svg><span class="wordmark" style="font-size:20px;color:#E6EDEF">sentivo</span></div><span>Renouvellement J-30</span></div><div class="mail-bd"><h4>Votre EDR Pro se renouvelle dans 30 jours</h4>
+<p>Bonjour Karim, votre abonnement annuel sera renouvelé automatiquement le <b>10/01/2027</b>. Vous n’avez rien à faire si rien ne change.</p>
+<div class="mail-box"><div class="r"><span>Formule</span><b>Annuel, −15 %</b></div><div class="r"><span>Appareils couverts</span><b>120</b></div><div class="r"><span>Prochaine échéance</span><b>10/01/2027</b></div><div class="r g"><span>Montant prélevé</span><b>10 900,80 € HT</b></div></div>
+<div class="mail-warn"><b>!</b><span>Votre carte Visa •••• 5512 expire fin décembre 2026. Mettez-la à jour avant le 10/01 pour éviter une interruption.</span></div>
+<div class="row"><button class="s-btn primary" type="button">Mettre à jour ma carte</button><button class="s-btn secondary" type="button">Gérer mon abonnement</button></div>
+<p class="small" style="margin:0">Vous pouvez ajuster le nombre d’appareils ou résilier jusqu’au 09/01/2027 depuis votre espace client. La résiliation prend effet à la fin de la période en cours.</p></div><div class="mail-ft"><span>Rappel envoyé 30 jours puis 7 jours avant chaque échéance annuelle. <a>Gérer mes préférences de rappel</a>.</span><span>Sentivo SAS · 21 quai Rambaud, 69002 Lyon · <a>Centre d’aide</a> · <a>Confidentialité</a></span></div></div></div></div></div></div><p class="note" style="max-width:760px">Envoyé à J-30 et J-7 pour les abonnements annuels, avec alerte si la carte enregistrée expire avant l’échéance.</p></div>
+  </section>
+
+  <!-- 16. RTL -->
+  <section id="rtl">
+    <div class="sec-head">
+      <span class="eyebrow">16 · Maquette · Lecture de droite à gauche</span>
+      <h2>Une interface prête pour l'arabe et l'hébreu</h2>
+      <p class="muted">Le cahier demande une expérience adaptée aux langues qui s'écrivent de droite à gauche (p. 24). L'accueil mobile en arabe montre ce que l'architecture doit gérer dès la V1 : mise en page en miroir grâce aux propriétés CSS logiques, police IBM Plex Sans Arabic, nombres et prix qui restent en chiffres latins.</p>
+    </div>
+    <div class="phones">
+      <div><div class="frame-cap"><span>Accueil mobile · arabe</span></div><div class="phone s"><div class="screen short rtl" dir="rtl" lang="ar"><div class="sb" dir="ltr"><span>9:41</span><span>●●● 5G</span></div><div class="m-head"><div class="top"><div class="lockup" style="gap:7px" dir="ltr"><svg width="28" height="28"><use href="#mark"/></svg><span class="wordmark" style="font-size:21px">sentivo</span></div><div class="icons"><span class="lang" style="margin-left:4px">ع</span><span class="cart"><svg width="22" height="22"><use href="#i-cart"/></svg><span class="dot"></span></span><span class="icon-btn"><svg width="22" height="22"><use href="#i-menu"/></svg></span></div></div><div class="s-field"><svg width="16" height="16"><use href="#i-search"/></svg>ابحث عن خدمة</div></div><div class="m-body">
+  <div><div class="hero"><svg viewBox="0 0 320 200" style="display:block;width:100%;height:auto"><use href="#dash"/></svg><div class="copy"><span class="kicker">جديد · <span dir="ltr">XDR Enterprise</span></span><h4>وحدة تحكم واحدة لأجهزتك وسحابتك وبريدك الإلكتروني</h4><p>ربط تلقائي للتنبيهات واستجابة في أقل من 15 دقيقة.</p><button class="s-btn primary" type="button">اكتشف ←</button></div></div><div class="dots"><i class="on"></i><i></i><i></i></div></div>
+  <div class="fixed-text"><b>أمن سيبراني بمستوى مركز عمليات أمنية، دون فريق مخصص.</b><span>اختر الحماية المناسبة، وفعّلها عبر الإنترنت، وأدِر تراخيصك من مساحة العميل.</span></div>
+  <div style="display:flex;flex-direction:column;gap:12px"><span class="m-h2">حلولنا</span><div class="grid2"><div class="cat"><svg class="bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" style="transform:scaleX(-1)"><use href="#radar"/></svg><b>SOC</b><span>مراقبة على مدار الساعة</span></div><div class="cat"><svg class="bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" style="transform:scaleX(-1)"><use href="#shieldgrid"/></svg><b>EDR</b><span>الأجهزة والخوادم</span></div><div class="cat"><svg class="bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" style="transform:scaleX(-1)"><use href="#nodes"/></svg><b>XDR</b><span>كشف موسّع</span></div><div class="cat"><svg class="bg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" style="transform:scaleX(-1)"><use href="#cloud"/></svg><b>Cloud</b><span>AWS وAzure وGCP</span></div></div></div>
+  <div style="display:flex;flex-direction:column;gap:12px"><span class="m-h2">أفضل المنتجات حالياً</span><div class="grid2"><div class="pcard"><svg class="pimg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><use href="#dash"/></svg><div class="pbody"><span class="pcat">EDR</span><span class="pname" dir="ltr" style="text-align:right">EDR Pro</span><span class="pprice">ابتداءً من <bdi dir="ltr"><b class="price">7,57 €</b></bdi> للجهاز</span></div></div><div class="pcard"><svg class="pimg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><use href="#radar"/></svg><div class="pbody"><span class="pcat">SOC</span><span class="pname" dir="ltr" style="text-align:right">SOC 24/7</span><span class="pprice">ابتداءً من <bdi dir="ltr"><b class="price">890 €</b></bdi> شهرياً</span></div></div></div></div>
+</div></div></div></div>
+      <div class="rtl-note"><b>Ce qui passe en miroir</b><span>Ordre de l'en-tête (logo à droite, menu à gauche), alignement des textes, carrousel et points de pagination, flèches et chevrons, illustrations orientées.</span><b>Ce qui ne bouge pas</b><span>Le logo et le mot « sentivo », les noms de produits, les prix, les numéros de commande et les codes, qui gardent le sens de lecture latin.</span><b>À valider</b><span>Les textes arabes de la maquette sont une traduction de travail : ils devront être relus par un traducteur natif. Langues RTL à prévoir au lancement : question Q73.</span></div>
+    </div>
+  </section>
+
+  <!-- 17. SUITE -->
   <section id="suite">
     <div class="sec-head">
-      <span class="eyebrow">13 · Et ensuite</span>
-      <h2>Ce qui n'est pas encore maquetté</h2>
+      <span class="eyebrow">17 · Et ensuite</span>
+      <h2>Ce qui reste à maquetter</h2>
     </div>
     <div class="next">
-      <div><h3>Back-office, formulaires</h3><p>Création et modification d'un produit, gestion de l'accueil (carrousel, texte fixe, ordre des catégories et des Top Produits), commandes, clients, messages de contact.</p></div>
-      <div><h3>Pages secondaires</h3><p>Mot de passe oublié, e-mails transactionnels (confirmation, facture, rappel de renouvellement), pages d'erreur 404 et 500, CGU et mentions légales.</p></div>
-      <div><h3>Variantes</h3><p>Version arabe en miroir (droite à gauche), thème sombre, et passage de ces maquettes dans Figma si l'équipe veut les retravailler à la main.</p></div>
+      <div><h3>Back-office, écrans annexes</h3><p>Fiche client, liste des abonnements, catégories (nom et image), comptes administrateurs. Ils reprennent les gabarits déjà posés : liste triable, détail en deux colonnes, formulaire avec panneau latéral.</p></div>
+      <div><h3>Pages de contenu</h3><p>CGU, mentions légales et politique de confidentialité, à partir des textes fournis par le client. Ce sont des pages de texte simples, sur le gabarit du site.</p></div>
+      <div><h3>Après les réponses du client</h3><p>Ajuster les écrans touchés par les questions encore ouvertes (essai gratuit Q22, langues Q73, 2FA Q65, remboursements Q60), puis passer aux user stories. Pas de thème sombre en V1.</p></div>
     </div>
   </section>
 </main>

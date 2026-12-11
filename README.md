@@ -19,12 +19,12 @@ Projet d'étude Bachelor Développeur B3 (2026/2027). Le client fictif Sentivo, 
 | `docs/01-sujet-et-modalites/` | Sujet du projet B3 (cahier des charges Sentivo) et modalités d'évaluation des apprenants | Lecteur PDF |
 | `docs/02-cadrage-besoin/` | Les 90 questions au client, la version courte de 14 questions prioritaires, les personas et cas d'usage avec leur diagramme | Éditeur de texte ou Markdown |
 | `docs/03-charte-graphique/` | Page complète de la charte et des maquettes, planche de charte en SVG, jetons de design pour Figma | Navigateur (HTML), Figma |
-| `docs/04-maquettes/` | Les 24 écrans en SVG à importer dans Figma, 27 aperçus PNG de la maquette native, le script qui construit la maquette Figma interactive | Visionneuse d'images, Figma |
+| `docs/04-maquettes/` | Les 42 écrans en SVG à importer dans Figma, les aperçus PNG de la maquette native (45 écrans et 5 vues d'ensemble), le script qui construit la maquette Figma interactive | Visionneuse d'images, Figma |
 | `docs/05-architecture/` | Architecture cible v0.2 (page HTML autonome) et justification des choix front-end | Navigateur, éditeur Markdown |
 | `docs/06-suivi-projet/` | Comptes rendus du 4 décembre et export de l'état des tickets Jira (CSV) | Éditeur de texte, tableur |
 | `docs/07-support-cadrage/` | Trame et gabarit PowerPoint du support de la réunion de cadrage du 05/02/2027, avec aperçu PDF | PowerPoint (polices IBM Plex à installer) |
 
-Pour un aperçu rapide sans rien installer : ouvrir `docs/04-maquettes/apercus-png/00-vue-mobile.png` et `00-vue-desktop.png`, puis `docs/05-architecture/architecture-sentivo-v0.2.html` dans un navigateur.
+Pour un aperçu rapide sans rien installer : ouvrir `docs/04-maquettes/apercus-png/00-vue-mobile.png`, `00-vue-desktop.png` et `00-vue-backoffice.png`, puis `docs/05-architecture/architecture-sentivo-v0.2.html` dans un navigateur.
 
 ---
 
@@ -67,7 +67,7 @@ Ce document alimente le périmètre V1 (SCRUM-16), le futur backlog et les diapo
 
 Fichiers : `docs/03-charte-graphique/`
 
-Le cahier des charges exige un design system aligné sur la charte Sentivo, mais n'en fournit aucune. Nous avons donc proposé une charte v0.1, enrichie en v0.2, à faire valider par le client.
+Le cahier des charges exige un design system aligné sur la charte Sentivo, mais n'en fournit aucune. Nous avons donc proposé une charte v0.1, enrichie en v0.2 puis en v0.3 (écrans secondaires, 11/12/2026), à faire valider par le client.
 - **Logo** : symbole radar (carré sarcelle, deux cercles, secteur ambre) et mot « sentivo » en minuscules.
 - **Couleurs** : sarcelle `#0B6B6B` pour les actions, nuit `#0B1620` pour les visuels et le pied de page, ambre `#E3A32B` en accent rare (panier, focus), sarcelle clair `#3BB3AE` pour les données, plus une gamme de neutres.
 - **Statuts de service** : disponible (vert), maintenance (brun ambré), indisponible (rouge brique), toujours avec une forme et un libellé en plus de la couleur, pour l'accessibilité.
@@ -79,12 +79,12 @@ Le cahier des charges exige un design system aligné sur la charte Sentivo, mais
 
 Fichiers : `docs/04-maquettes/`
 
-- **Parcours couvert** : accueil, catégorie, recherche et filtres, fiche produit, panier, tunnel d'achat en 4 étapes (compte, code de vérification, facturation avec SIREN et TVA, paiement Stripe), paiement en cours, confirmation, connexion, inscription, mes abonnements, mes commandes, paramètres de paiement, contact et FAQ, assistant, et back-office en anglais (tableau de bord et gestion des produits).
-- `ecrans-svg/` : 24 écrans en SVG, avec de vrais calques texte, à glisser dans Figma (mode d'emploi dans `LISEZMOI-import-figma.md`).
-- `figma-maquette-native/` : un script à coller dans le plugin Figma « Scripter » qui construit toute la maquette nativement dans un fichier Figma neuf : 28 styles de couleur, 14 styles de texte, 25 composants à variantes en auto-layout, 14 écrans mobiles plus 3 superpositions, 8 écrans desktop, et un prototype animé (survols, carrousels, calcul du prix mensuel ou annuel, FAQ dépliable, assistant qui répond, notification d'ajout au panier, etc.).
+- **Parcours couvert** : accueil, catégorie, recherche et filtres, fiche produit, panier, tunnel d'achat en 4 étapes (compte, code de vérification, facturation avec SIREN et TVA, paiement Stripe), paiement en cours, confirmation, connexion, inscription, mes abonnements, mes commandes, paramètres de paiement, contact et FAQ, assistant, et back-office en anglais. Ajoutés en v0.3 : back-office complet (connexion 2FA, création et modification de produit avec confirmation de suppression, contenus de l'accueil, commandes et détail, demandes de support, réponses de l'assistant, cas d'usage UC20 à UC26), mot de passe oublié en trois écrans, pages 404 et 500, quatre e-mails transactionnels, accueil en arabe de droite à gauche.
+- `ecrans-svg/` : 42 écrans en SVG, avec de vrais calques texte, à glisser dans Figma (mode d'emploi dans `LISEZMOI-import-figma.md`).
+- `figma-maquette-native/` : un script à coller dans le plugin Figma « Scripter » qui construit toute la maquette nativement dans un fichier Figma neuf : 28 styles de couleur, 14 styles de texte, 28 composants à variantes en auto-layout, 19 écrans mobiles plus 3 superpositions, 18 écrans desktop (dont 10 de back-office) plus une superposition, 4 e-mails, et un prototype animé (survols, carrousels, calcul du prix mensuel ou annuel, FAQ dépliable, assistant qui répond, notification d'ajout au panier, etc.).
 - `apercus-png/` : un rendu de chaque écran de la maquette native, pour la consulter sans Figma.
 - Les maquettes reprennent les propositions faites au client : compte obligatoire, code de vérification à 6 chiffres, SIREN et TVA, paiement Stripe, prix HT avec TVA au panier, pas de code promo en V1.
-- **Reste à faire** : intégrer les retours du client, puis les écrans secondaires (écrans du back-office repérés par les cas d'usage : contenus de l'accueil, commandes, support, FAQ ; mot de passe oublié, e-mails, page 404, version de droite à gauche, thème sombre éventuel).
+- **Reste à faire** : intégrer les retours du client (questions Q22 essai gratuit, Q55 chat en direct, Q60 remboursements, Q65 double authentification, Q73 langues de droite à gauche), puis les écrans annexes du back-office (abonnements, clients, paramètres) et les pages de contenu (mentions légales, CGV). Pas de thème sombre en V1.
 
 ### 2.5 Architecture cible v0.2 (Jira SCRUM-21 et 22 : terminés)
 
