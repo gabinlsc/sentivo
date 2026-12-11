@@ -22,6 +22,7 @@ Projet d'étude Bachelor Développeur B3 (2026/2027). Le client fictif Sentivo, 
 | `docs/04-maquettes/` | Les 24 écrans en SVG à importer dans Figma, 27 aperçus PNG de la maquette native, le script qui construit la maquette Figma interactive | Visionneuse d'images, Figma |
 | `docs/05-architecture/` | Architecture cible v0.2 (page HTML autonome) et justification des choix front-end | Navigateur, éditeur Markdown |
 | `docs/06-suivi-projet/` | Comptes rendus du 4 décembre et export de l'état des tickets Jira (CSV) | Éditeur de texte, tableur |
+| `docs/07-support-cadrage/` | Trame et gabarit PowerPoint du support de la réunion de cadrage du 05/02/2027, avec aperçu PDF | PowerPoint (polices IBM Plex à installer) |
 
 Pour un aperçu rapide sans rien installer : ouvrir `docs/04-maquettes/apercus-png/00-vue-mobile.png` et `00-vue-desktop.png`, puis `docs/05-architecture/architecture-sentivo-v0.2.html` dans un navigateur.
 
@@ -118,6 +119,13 @@ Argumentaire daté du 11/12/2026 qui montre que les choix front de l'architectur
 Fichiers : `docs/06-suivi-projet/`
 - **Jira** (site de Teddy) : projet « Sentivo » pour la roadmap macro de Teddy, et projet « Sentivo Réalisation » (clé SCRUM) avec 6 epics de cadrage et 35 tâches, dépendances, dates de début et d'échéance, et répartition équilibrée entre les quatre membres.
 - **Comptes rendus du 4 décembre** : version équipe et version individuelle de Gabin.
+
+### 2.8 Trame et gabarit du support de cadrage (Jira SCRUM-34 : en cours)
+
+Fichiers : `docs/07-support-cadrage/`
+- Gabarit PowerPoint aux couleurs de la charte (thème « Sentivo », huit dispositions réutilisables, logo et pied de page sur les dispositions).
+- Trame de 32 diapos qui suit le plan de la réunion de cadrage (modalités, section 5.1), avec un porteur et une durée par partie, pré-remplie à partir des livrables existants.
+- Les contenus qui dépendent des réponses du client portent une étiquette ambre avec le numéro de question ; les parties à finaliser portent le ticket Jira de leur porteur (SCRUM-35 à 38). Mode d'emploi : `docs/07-support-cadrage/LISEZMOI.md`.
 
 ---
 
