@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Architecture Sentivo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout : document technique en une colonne de lecture, schéma pleine largeur, cartes en grille par couche. Charte Sentivo v0.1. */
+:root{
+  --bg:#F5F7F7;          /* brume */
+  --surface:#FFFFFF;
+  --surface-2:#EEF3F3;
+  --fg:#0F1B26;          /* encre */
+  --muted:#55636E;       /* ardoise */
+  --line:#DCE4E6;        /* filet */
+  --accent:#0B6B6B;      /* sarcelle */
+  --accent-strong:#075353;
+  --accent-soft:#E2F0EF;
+  --data:#3BB3AE;        /* sarcelle clair */
+  --amber:#E3A32B;       /* ambre */
+  --amber-ink:#8A5A00;
+  --amber-soft:#FBF1DC;
+  --night:#0B1620;
+  --ok:#1D7A4D;
+  --v2:#7A6A9A;
+  --v2-soft:#EFECF5;
+  --font-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1620; --surface:#112130; --surface-2:#0F1D2A; --fg:#E4ECEE; --muted:#9AABB5; --line:#22384A;
+    --accent:#3BB3AE; --accent-strong:#62CBC6; --accent-soft:#12302F; --data:#3BB3AE;
+    --amber:#E3A32B; --amber-ink:#EBB95A; --amber-soft:#2E2512; --night:#060D13; --ok:#4CC28A;
+    --v2:#B3A5D6; --v2-soft:#1F1D30; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1620; --surface:#112130; --surface-2:#0F1D2A; --fg:#E4ECEE; --muted:#9AABB5; --line:#22384A;
+  --accent:#3BB3AE; --accent-strong:#62CBC6; --accent-soft:#12302F; --data:#3BB3AE;
+  --amber:#E3A32B; --amber-ink:#EBB95A; --amber-soft:#2E2512; --night:#060D13; --ok:#4CC28A;
+  --v2:#B3A5D6; --v2-soft:#1F1D30; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;padding-block:40px 80px;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:600}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.prose{max-width:68ch;display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:4px}
+section{display:flex;flex-direction:column;gap:22px;scroll-margin-top:16px}
+.sec-head{display:flex;flex-direction:column;gap:8px;max-width:72ch}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.hero .lead{font-size:1.12rem;max-width:60ch}
+.hero-meta{display:flex;flex-direction:column;gap:12px;font-size:.92rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.hero-meta dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.hero-meta dt{font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.hero-meta dd{margin:0}
+.warn{background:var(--amber-soft);border-left:4px solid var(--amber);padding:12px 16px;border-radius:0 8px 8px 0;font-size:.95rem}
+.thesis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.thesis div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.thesis b{font-family:var(--font-display);font-size:1.05rem;font-weight:600}
+.thesis span{font-size:.92rem;color:var(--muted)}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:.72rem;font-weight:500;padding:1px 7px;border-radius:999px;white-space:nowrap;vertical-align:1px;text-decoration:none}
+.tag.h{background:var(--amber-soft);color:var(--amber-ink);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent)}
+.tag.v1{background:var(--accent-soft);color:var(--accent-strong);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.tag.v2{background:var(--v2-soft);color:var(--v2);border:1px dashed var(--v2)}
+.tag.q{background:transparent;color:var(--muted);border:1px solid var(--line)}
+
+/* diagram */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:900px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:.88rem;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:6px}
+.legend i.dash{border-top:2px dashed var(--v2)}
+.legend i.amb{border-top:2px solid var(--amber)}
+.legend i.box{width:14px;height:14px;border:1px dashed var(--amber);border-radius:3px;background:transparent}
+svg .n rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+svg .n.core rect{fill:var(--accent-soft);stroke:var(--accent)}
+svg .n.ext rect{fill:var(--surface-2);stroke:var(--line)}
+svg .n.v2 rect{fill:var(--v2-soft);stroke:var(--v2);stroke-dasharray:6 4}
+svg .n.hyp rect{stroke:var(--amber);stroke-dasharray:6 4}
+svg a.n:hover rect, svg a.n:focus rect{stroke:var(--amber);stroke-width:2.5}
+svg a.n{cursor:pointer;outline:none}
+svg .t{font-family:var(--font-display);font-size:16px;font-weight:600;fill:var(--fg)}
+svg .s{font-family:var(--font-body);font-size:12px;fill:var(--muted)}
+svg .m{font-family:var(--font-mono);font-size:11px;fill:var(--muted)}
+svg .chip rect{fill:var(--surface);stroke:var(--accent);stroke-width:1}
+svg .chip text{font-family:var(--font-body);font-size:12px;font-weight:500;fill:var(--accent-strong);text-anchor:middle}
+svg .zone{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:2 5}
+svg .zone-l{font-family:var(--font-mono);font-size:11px;fill:var(--accent);letter-spacing:.06em}
+svg .w{stroke:var(--accent);stroke-width:1.6;fill:none}
+svg .w.pay{stroke:var(--amber);stroke-width:1.8}
+svg .w.v2{stroke:var(--v2);stroke-dasharray:6 4}
+svg .w.thin{stroke:var(--muted);stroke-width:1.2}
+svg .wl{font-family:var(--font-mono);font-size:10.5px;fill:var(--muted)}
+svg .wl.pay{fill:var(--amber-ink)}
+svg .ah{fill:var(--accent)} svg .ah-p{fill:var(--amber)} svg .ah-v{fill:var(--v2)} svg .ah-m{fill:var(--muted)}
+svg .bg{fill:var(--surface)}
+
+/* brick cards */
+.layer{display:flex;flex-direction:column;gap:12px}
+.layer-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+.layer-h h3{font-size:1.2rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0;scroll-margin-top:16px}
+.card:target{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 30%,transparent)}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card-h h4{margin:0;font-family:var(--font-display);font-size:1.12rem;font-weight:600;line-height:1.2}
+.card .pick{font-family:var(--font-mono);font-size:.82rem;color:var(--accent-strong);background:var(--accent-soft);padding:4px 8px;border-radius:6px;align-self:flex-start}
+.card p,.card li{font-size:.94rem}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card .why{color:var(--muted)}
+.card .why b{color:var(--fg);font-weight:600}
+
+/* flows */
+.flows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.flow ol{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
+.flow li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:.93rem}
+.flow li::before{content:counter(st);font-family:var(--font-mono);font-size:.78rem;font-weight:500;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-strong)}
+.flow li.pay::before{background:var(--amber-soft);color:var(--amber-ink)}
+.flow .res{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;background:var(--surface-2)}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:600;white-space:nowrap}
+td .mono{color:var(--accent-strong)}
+
+/* adr */
+.adrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.adr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.adr .id{font-family:var(--font-mono);font-size:.78rem;color:var(--accent)}
+.adr h4{margin:0;font-family:var(--font-display);font-size:1.1rem;font-weight:600}
+.adr p{font-size:.93rem}
+.adr .alt{font-size:.88rem;color:var(--muted)}
+
+/* split */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel.v2p{background:var(--v2-soft);border:1px dashed var(--v2)}
+.panel ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:.94rem}
+.panel h3{display:flex;align-items:center;gap:10px}
+
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kv b{font-family:var(--font-display);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent-strong)}
+.kv span{font-size:.9rem;color:var(--muted)}
+
+.hyps{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.hyp{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.1fr);gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:start;scroll-margin-top:16px}
+.hyp:last-child{border-bottom:none}
+.hyp:target{background:var(--amber-soft)}
+.hyp .hid{font-family:var(--font-mono);font-weight:500;color:var(--amber-ink)}
+.hyp p{font-size:.93rem}
+.hyp .if{color:var(--muted);font-size:.9rem}
+
+.use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.use div{border-top:3px solid var(--accent);background:var(--surface);border-radius:0 0 10px 10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.use b{font-family:var(--font-display);font-size:1.05rem}
+.use span{font-size:.92rem;color:var(--muted)}
+.foot{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .thesis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flows,.use{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .hyp{grid-template-columns:44px minmax(0,1fr)}
+  .hyp .if{grid-column:2}
+}
+@media (max-width:520px){
+  .thesis{grid-template-columns:1fr}
+  .cards,.adrs{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="prose">
+    <span class="eyebrow">Projet Sentivo · B3 DEV · proposition de travail v0.2</span>
+    <h1>Architecture Sentivo</h1>
+    <p class="lead">Un exemple d'architecture pour la plateforme e-commerce Sentivo, bâti sur la stack que l'équipe maîtrise : Angular pour les interfaces, une API C# ASP.NET Core, une passerelle YARP et un déploiement en conteneurs avec Docker Compose. Elle couvre le site mobile-first installable, le back-office, le paiement par abonnement et l'hébergement en Union européenne, et reste à la portée de 3 ou 4 étudiants entre février et juin 2027.</p>
+    <div class="warn"><b>Ce n'est pas un choix figé.</b> C'est une base pour préparer la réunion de cadrage du 05/01/2027. Le cœur de l'architecture ne dépend pas des réponses du client ; les points qui en dépendent portent une étiquette <span class="tag h">H2</span> qui renvoie à la <a href="#hypotheses">liste des hypothèses</a>, chacune reliée aux questions du document de cadrage.</div>
+  </div>
+  <aside class="hero-meta" aria-label="Résumé">
+    <dl>
+      <dt>Style</dt><dd>Monolithe modulaire derrière une passerelle, une seule API pour le web, le back-office et la future app</dd>
+      <dt>Front</dt><dd>Angular (site avec rendu serveur, back-office)</dd>
+      <dt>API</dt><dd>C# · ASP.NET Core (.NET 10 LTS) · EF Core</dd>
+      <dt>Entrée</dt><dd>Passerelle YARP, seule porte d'entrée</dd>
+      <dt>Données</dt><dd>PostgreSQL, qui sert aussi la recherche et les tâches de fond <span class="tag h">H2</span></dd>
+      <dt>Paiement</dt><dd>Stripe Billing, aucune carte ni CVV chez nous</dd>
+      <dt>Déploiement</dt><dd>Docker Compose sur une machine virtuelle en France <span class="tag h">H4</span></dd>
+    </dl>
+  </aside>
+</header>
+
+<section aria-labelledby="these">
+  <div class="sec-head">
+    <span class="eyebrow">L'idée en quatre phrases</span>
+    <h2 id="these">Le moins de pièces possible, chacune à sa place</h2>
+  </div>
+  <div class="thesis">
+    <div><b>Une seule porte d'entrée</b><span>YARP reçoit tout le trafic et l'aiguille vers le site, le back-office ou l'API. Le navigateur ne voit qu'un domaine : cookies sécurisés et pas de CORS à ouvrir.</span></div>
+    <div><b>Un seul back-end, découpé en modules</b><span>Une API ASP.NET Core dont chaque module (catalogue, commandes, abonnements…) est un projet C# séparé. Pas de microservices : l'équipe et le trafic ne le justifient pas.</span></div>
+    <div><b>Une seule base de données</b><span>PostgreSQL stocke les données, fait la recherche à moins de 100 ms et conserve la file des tâches de fond. Pas de Redis ni de moteur de recherche à maintenir en V1.</span></div>
+    <div><b>Stripe porte l'argent</b><span>Cartes, SEPA, 3-D Secure, renouvellements, relances et factures : Stripe en est la source de vérité. Notre base en garde un miroir mis à jour par webhooks.</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="schema">
+  <div class="sec-head">
+    <span class="eyebrow">Vue d'ensemble</span>
+    <h2 id="schema">Le schéma</h2>
+    <p class="muted">Cliquez sur une brique pour lire son rôle. Sur téléphone, faites défiler le schéma horizontalement.</p>
+  </div>
+  <div class="legend">
+    <span><i></i>flux V1</span>
+    <span><i class="amb"></i>flux de paiement</span>
+    <span><i class="dash"></i>prévu en V2</span>
+    <span><i class="box"></i>dépend d'une hypothèse</span>
+  </div>
+  <div class="diagram" role="img" aria-label="Schéma d'architecture : les clients et les équipes Sentivo passent par un CDN puis par la passerelle YARP, qui aiguille vers le site Angular, le back-office Angular ou l'API ASP.NET Core. L'API et le worker utilisent PostgreSQL et le stockage objet, le tout dans Docker Compose en France, et appellent Stripe, le service d'e-mails, Sentry et la plateforme de facturation.">
+  <svg viewBox="0 0 1120 900" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+      <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-p"/></marker>
+      <marker id="av" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-v"/></marker>
+      <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-m"/></marker>
+    </defs>
+
+    <!-- carte saisie chez Stripe depuis le navigateur -->
+    <path class="w pay" d="M160 40 V22 H965 V133" marker-end="url(#ap)"/>
+    <rect class="bg" x="470" y="13" width="330" height="18"/>
+    <text class="wl pay" x="635" y="26" text-anchor="middle">carte / IBAN saisis dans le module Stripe</text>
+
+    <!-- utilisateurs -->
+    <a class="n" href="#b-clients"><rect x="50" y="40" width="220" height="64" rx="8"/>
+      <text class="t" x="66" y="66">Clients entreprises</text><text class="s" x="66" y="88">mobile et desktop, navigateur</text></a>
+    <a class="n" href="#b-admin"><rect x="300" y="40" width="220" height="64" rx="8"/>
+      <text class="t" x="316" y="66">Équipes Sentivo</text><text class="s" x="316" y="88">vente, support, admin</text></a>
+    <a class="n v2" href="#v2"><rect x="550" y="40" width="220" height="64" rx="8"/>
+      <text class="t" x="566" y="66">App mobile iOS / Android</text><text class="s" x="566" y="88">V2 · Capacitor · même API</text></a>
+
+    <path class="w" d="M160 104 V133" marker-end="url(#a)"/>
+    <path class="w" d="M410 104 V133" marker-end="url(#a)"/>
+    <path class="w v2" d="M660 104 V133" marker-end="url(#av)"/>
+
+    <!-- bordure -->
+    <a class="n" href="#b-edge"><rect x="50" y="135" width="720" height="48" rx="8"/>
+      <text class="t" x="66" y="165">CDN + pare-feu applicatif (WAF) + TLS</text><text class="m" x="754" y="164" text-anchor="end">HTTPS · HSTS · anti-DDoS · cache images</text></a>
+
+    <!-- zone UE -->
+    <rect class="zone" x="22" y="208" width="782" height="672" rx="14"/>
+    <text class="zone-l" x="40" y="230">FRANCE · MACHINE VIRTUELLE · DOCKER COMPOSE (H4)</text>
+
+    <path class="w" d="M410 183 V246" marker-end="url(#a)"/>
+
+    <!-- passerelle -->
+    <a class="n core" href="#b-yarp"><rect x="50" y="248" width="720" height="54" rx="8"/>
+      <text class="t" x="66" y="281">Passerelle YARP (ASP.NET Core)</text><text class="m" x="754" y="280" text-anchor="end">routage · limitation de débit · en-têtes de sécurité</text></a>
+
+    <path class="w" d="M222 302 V338" marker-end="url(#a)"/>
+    <text class="wl" x="232" y="325">sentivo.com/*</text>
+    <path class="w" d="M597 302 V338" marker-end="url(#a)"/>
+    <text class="wl" x="607" y="325">admin.sentivo.com</text>
+    <path class="w" d="M410 302 V446" marker-end="url(#a)"/>
+    <text class="wl" x="404" y="436" text-anchor="end">/api</text>
+
+    <!-- applications -->
+    <a class="n core" href="#b-web"><rect x="50" y="340" width="345" height="76" rx="8"/>
+      <text class="t" x="66" y="367">Site e-commerce PWA</text><text class="s" x="66" y="388">Angular · rendu serveur · FR / EN, prêt RTL</text><text class="m" x="66" y="405">conteneur Node (SSR)</text></a>
+    <a class="n core" href="#b-admin"><rect x="425" y="340" width="345" height="76" rx="8"/>
+      <text class="t" x="441" y="367">Back-office (en anglais)</text><text class="s" x="441" y="388">Angular + PrimeNG · 2FA obligatoire</text><text class="m" x="441" y="405">fichiers statiques</text></a>
+
+    <path class="w" d="M150 416 V446" marker-end="url(#a)"/>
+    <text class="wl" x="160" y="436">appels serveur</text>
+
+    <!-- API -->
+    <a class="n core" href="#b-api"><rect x="50" y="448" width="720" height="150" rx="8"/>
+      <text class="t" x="66" y="475">API · ASP.NET Core · monolithe modulaire</text><text class="m" x="754" y="474" text-anchor="end">REST + OpenAPI · EF Core</text></a>
+    <g class="chip"><rect x="66" y="496" width="108" height="36" rx="6"/><text x="120" y="519">Catalogue</text></g>
+    <g class="chip"><rect x="182" y="496" width="108" height="36" rx="6"/><text x="236" y="519">Recherche</text></g>
+    <g class="chip"><rect x="298" y="496" width="108" height="36" rx="6"/><text x="352" y="519">Panier</text></g>
+    <g class="chip"><rect x="414" y="496" width="108" height="36" rx="6"/><text x="468" y="519">Commandes</text></g>
+    <g class="chip"><rect x="530" y="496" width="108" height="36" rx="6"/><text x="584" y="519">Abonnements</text></g>
+    <g class="chip"><rect x="646" y="496" width="108" height="36" rx="6"/><text x="700" y="519">Paiements</text></g>
+    <g class="chip"><rect x="66" y="542" width="108" height="36" rx="6"/><text x="120" y="565">Comptes &amp; auth</text></g>
+    <g class="chip"><rect x="182" y="542" width="108" height="36" rx="6"/><text x="236" y="565">Factures</text></g>
+    <g class="chip"><rect x="298" y="542" width="108" height="36" rx="6"/><text x="352" y="565">Contenus accueil</text></g>
+    <g class="chip"><rect x="414" y="542" width="108" height="36" rx="6"/><text x="468" y="565">Support &amp; FAQ</text></g>
+    <g class="chip"><rect x="530" y="542" width="108" height="36" rx="6"/><text x="584" y="565">Statistiques</text></g>
+    <g class="chip"><rect x="646" y="542" width="108" height="36" rx="6"/><text x="700" y="565">Admin &amp; rôles</text></g>
+
+    <!-- API vers base -->
+    <path class="w" d="M330 598 V726" marker-end="url(#a)"/>
+    <text class="wl" x="320" y="618" text-anchor="end">EF Core · requêtes paramétrées</text>
+    <text class="s" x="66" y="660">Pas de Redis ni de moteur de</text>
+    <text class="s" x="66" y="676">recherche séparé en V1 :</text>
+    <text class="s" x="66" y="692">PostgreSQL suffit (H2, H3)</text>
+
+    <!-- worker -->
+    <path class="w" d="M597 598 V626" marker-end="url(#a)"/>
+    <text class="wl" x="607" y="616">tâches (Hangfire)</text>
+    <a class="n core" href="#b-worker"><rect x="425" y="628" width="345" height="64" rx="8"/>
+      <text class="t" x="441" y="654">Worker .NET (tâches de fond)</text><text class="s" x="441" y="676">e-mails · webhooks · factures · rappels · purges</text></a>
+
+    <path class="w" d="M425 678 H362 V726" marker-end="url(#a)"/>
+    <path class="w" d="M640 692 V726" marker-end="url(#a)"/>
+
+    <!-- données -->
+    <a class="n hyp" href="#b-db"><rect x="50" y="728" width="345" height="84" rx="8"/>
+      <text class="t" x="66" y="755">PostgreSQL managé</text><text class="s" x="66" y="776">données · recherche (pg_trgm, plein texte)</text><text class="s" x="66" y="794">tâches Hangfire · sauvegardes quotidiennes</text></a>
+    <a class="n" href="#b-storage"><rect x="425" y="728" width="345" height="84" rx="8"/>
+      <text class="t" x="441" y="755">Stockage objet (S3)</text><text class="s" x="441" y="776">images produits et accueil : publiques via CDN</text><text class="s" x="441" y="794">factures PDF : privées, liens signés</text></a>
+
+    <text class="m" x="50" y="842">Conteneurs : yarp · web-ssr · api · worker (+ base en local)</text>
+    <text class="m" x="50" y="860">Environnements : local, préproduction (Stripe test), production (Stripe live)</text>
+
+    <!-- bus sortant -->
+    <path class="w thin" d="M815 190 V660"/>
+    <path class="w thin" d="M770 523 H815"/>
+    <path class="w thin" d="M770 660 H815"/>
+    <text class="wl" x="822" y="612">appels sortants</text>
+
+    <!-- services externes -->
+    <text class="zone-l" x="840" y="120">SERVICES EXTERNES</text>
+    <path class="w pay" d="M815 175 H838" marker-end="url(#ap)"/>
+    <path class="w pay" d="M838 205 H817" marker-end="url(#ap)"/>
+    <a class="n ext" href="#b-stripe"><rect x="840" y="135" width="250" height="110" rx="8"/>
+      <text class="t" x="856" y="162">Stripe</text><text class="s" x="856" y="183">Billing · Payment Element · SEPA</text><text class="s" x="856" y="201">Tax · Radar (fraude) · Stripe.net</text><text class="wl pay" x="856" y="232">↩ webhooks signés vers l'API</text></a>
+
+    <path class="w thin" d="M815 302 H838" marker-end="url(#am)"/>
+    <a class="n ext hyp" href="#b-mail"><rect x="840" y="270" width="250" height="64" rx="8"/>
+      <text class="t" x="856" y="296">E-mails transactionnels</text><text class="s" x="856" y="317">Brevo (UE) · H9</text></a>
+    <path class="w thin" d="M815 386 H838" marker-end="url(#am)"/>
+    <a class="n ext" href="#b-obs"><rect x="840" y="354" width="250" height="64" rx="8"/>
+      <text class="t" x="856" y="380">Mesure d'audience</text><text class="s" x="856" y="401">Matomo, exempté de consentement</text></a>
+    <path class="w thin" d="M815 470 H838" marker-end="url(#am)"/>
+    <a class="n ext" href="#b-obs"><rect x="840" y="438" width="250" height="64" rx="8"/>
+      <text class="t" x="856" y="464">Erreurs et supervision</text><text class="s" x="856" y="485">Sentry (région UE) · sonde</text></a>
+    <path class="w thin" d="M815 554 H838" marker-end="url(#am)"/>
+    <a class="n ext hyp" href="#b-invoice"><rect x="840" y="522" width="250" height="64" rx="8"/>
+      <text class="t" x="856" y="548">Plateforme agréée</text><text class="s" x="856" y="569">facturation électronique · H8</text></a>
+
+    <!-- CI/CD -->
+    <a class="n ext" href="#b-ci"><rect x="840" y="700" width="250" height="130" rx="8"/>
+      <text class="t" x="856" y="726">GitHub + Actions</text><text class="s" x="856" y="748">build · tests · audit sécurité</text><text class="s" x="856" y="766">images Docker → registre</text><text class="s" x="856" y="784">docker compose pull &amp;&amp; up</text><text class="m" x="856" y="812">main → préprod · tag → prod</text></a>
+    <path class="w" d="M840 765 H806" marker-end="url(#a)"/>
+  </svg>
+  </div>
+</section>
+
+<section aria-labelledby="briques-t" id="briques">
+  <div class="sec-head">
+    <span class="eyebrow">Modules et interactions</span>
+    <h2 id="briques-t">Le rôle de chaque brique</h2>
+    <p class="muted">Pour chaque brique : ce qu'elle fait, la technologie proposée, et pourquoi elle répond au besoin de Sentivo plutôt qu'à une habitude.</p>
+  </div>
+
+  <div class="layer">
+    <div class="layer-h"><h3>Accès et interfaces</h3><span class="muted">ce que voient les utilisateurs</span></div>
+    <div class="cards">
+      <article class="card" id="b-clients">
+        <div class="card-h"><h4>Clients entreprises</h4><span class="tag v1">V1</span></div>
+        <p>Des acheteurs B2B, sur mobile d'abord, dans plusieurs pays. Ils parcourent le catalogue sans compte, mais doivent se connecter pour payer (compte obligatoire, inscription rapide intégrée au checkout).</p>
+        <p class="why"><b>Conséquence pour l'architecture :</b> le catalogue doit être rapide et bien référencé (rendu serveur), et tout ce qui touche au compte ou au paiement passe par une session sécurisée.</p>
+      </article>
+      <article class="card" id="b-edge">
+        <div class="card-h"><h4>CDN, pare-feu applicatif et TLS</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Cloudflare (offre gratuite) ou Bunny.net (UE)</span>
+        <p>Devant la machine : certificats HTTPS publics, en-tête HSTS, mise en cache des images, des fichiers statiques et des pages publiques, protection contre les attaques par saturation, et règles de pare-feu sur les routes sensibles.</p>
+        <p class="why"><b>Pourquoi :</b> Docker Compose tourne sur une seule machine ; le CDN absorbe la charge et les attaques avant qu'elles l'atteignent, et rapproche les fichiers des clients étrangers. Bunny.net si le client exige un fournisseur européen. <span class="tag h">H4</span></p>
+      </article>
+      <article class="card" id="b-yarp">
+        <div class="card-h"><h4>Passerelle YARP</h4><span class="tag v1">V1</span></div>
+        <span class="pick">YARP sur ASP.NET Core · conteneur dédié</span>
+        <ul>
+          <li><b>Routage</b> : <code>sentivo.com</code> vers le site, <code>/api</code> vers l'API, <code>admin.sentivo.com</code> vers le back-office. Le site et l'API partagent donc un même domaine.</li>
+          <li><b>Limitation de débit</b> (middleware de rate limiting d'ASP.NET Core) sur la connexion, l'inscription, le mot de passe oublié et la recherche.</li>
+          <li><b>En-têtes de sécurité</b> communs : CSP, HSTS, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>.</li>
+          <li>Restriction possible du back-office à certaines adresses IP, contrôles de santé des conteneurs, journal unique des requêtes.</li>
+        </ul>
+        <p class="why"><b>Pourquoi YARP :</b> ici la passerelle ne sert pas à découper des microservices, mais à offrir une seule porte d'entrée. YARP se configure en C#, comme l'API, donc pas de nouvel outil à apprendre. Caddy ou Traefik seraient les alternatives si l'on voulait le renouvellement automatique des certificats sur la machine.</p>
+      </article>
+      <article class="card" id="b-web">
+        <div class="card-h"><h4>Site e-commerce PWA</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Angular · rendu serveur (SSR) · @angular/pwa · Transloco</span>
+        <ul>
+          <li>Pages publiques (accueil, catégories, fiche produit) rendues côté serveur pour un premier affichage rapide et un bon référencement ; pages de compte et de checkout rendues dans le navigateur. Angular permet de choisir le mode de rendu page par page.</li>
+          <li>Installable sur l'écran d'accueil : manifeste, service worker Angular, page hors ligne, et notifications web si le temps le permet.</li>
+          <li>Langue dans l'URL (<code>/fr</code>, <code>/en</code>), traductions chargées à l'exécution avec Transloco, sens d'écriture géré par Angular CDK (<code>Directionality</code>) et propriétés CSS logiques : ajouter l'arabe ou l'hébreu ne demandera que des traductions.</li>
+          <li>Client d'API typé, généré à partir de la documentation OpenAPI de l'API : si un champ change côté C#, le front ne compile plus.</li>
+          <li>Panier visiteur gardé 30 jours sur l'appareil, fusionné avec le compte à la connexion.</li>
+        </ul>
+        <p class="why"><b>Pourquoi Angular :</b> l'équipe le maîtrise, et son cadre imposé (modules, services, injection de dépendances, formulaires réactifs) garde un code homogène à quatre. Les formulaires réactifs couvrent la validation côté client exigée par le cahier.</p>
+      </article>
+      <article class="card" id="b-admin">
+        <div class="card-h"><h4>Back-office</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Angular · PrimeNG · ng2-charts</span>
+        <ul>
+          <li>Application Angular séparée, en anglais, servie en fichiers statiques sur son propre sous-domaine.</li>
+          <li>Le tableau de PrimeNG fournit tri par colonne, pagination et sélection multiple : le CRUD décrit au cahier se monte vite, avec un gabarit de liste et de formulaire réutilisé pour chaque ressource.</li>
+          <li>Tableau de bord des ventes (histogramme par jour ou semaine, répartition par catégorie) calculé à partir des commandes en base.</li>
+          <li>Rôles distincts (admin, catalogue, support) et journal des actions <span class="tag q">Q58</span>.</li>
+        </ul>
+        <p class="why"><b>Pourquoi :</b> même framework que le site, donc mêmes compétences et bibliothèque de composants partagée. PrimeNG évite d'écrire à la main tableaux, filtres et boîtes de confirmation, ce qui laisse du temps pour le tableau de bord et les rôles.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-h"><h3>Traitement</h3><span class="muted">la logique métier</span></div>
+    <div class="cards">
+      <article class="card" id="b-api">
+        <div class="card-h"><h4>API ASP.NET Core</h4><span class="tag v1">V1</span></div>
+        <span class="pick">.NET 10 LTS · EF Core + Npgsql · FluentValidation</span>
+        <p>Une seule application, mais chaque module est un projet C# distinct (<code>Sentivo.Catalog</code>, <code>Sentivo.Billing</code>…) qui n'expose que ses services publics. Le compilateur empêche ainsi un module d'aller lire les tables d'un autre :</p>
+        <ul>
+          <li><b>Catalogue</b> : produits, catégories, offres (mensuel, annuel, par utilisateur ou appareil), caractéristiques en liste fermée, statut de service à trois valeurs.</li>
+          <li><b>Recherche</b> : facettes, tri et ordre de pertinence imposé (exact, commence par, contient, faute de frappe).</li>
+          <li><b>Panier, Commandes, Abonnements, Paiements, Factures</b> : le tunnel d'achat et le miroir des objets Stripe.</li>
+          <li><b>Comptes et authentification</b>, <b>Contenus de l'accueil</b>, <b>Support et FAQ</b>, <b>Statistiques</b>, <b>Administration et rôles</b>.</li>
+        </ul>
+        <p class="why"><b>Pourquoi :</b> trois clients consomment l'API (site, back-office, app mobile en V2, ticket 34). ASP.NET Core est parmi les frameworks web les plus rapides, ce qui laisse de la marge sur les 100 ms. Documentation OpenAPI générée, injection de dépendances native, et validation côté serveur avec FluentValidation.</p>
+      </article>
+      <article class="card" id="b-worker">
+        <div class="card-h"><h4>Worker</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Même solution .NET · Hangfire (stockage PostgreSQL)</span>
+        <p>Les mêmes projets C#, lancés dans un second conteneur, qui exécutent ce qui ne doit pas ralentir une page :</p>
+        <ul>
+          <li>traitement des webhooks Stripe (paiement réussi, échec, renouvellement, résiliation) ;</li>
+          <li>envoi des e-mails : confirmation d'inscription, code de vérification, commande, rappel avant échéance annuelle, échec de paiement ;</li>
+          <li>récupération et archivage des factures PDF ;</li>
+          <li>tâches planifiées : purge des comptes non confirmés, anonymisation RGPD, rapport quotidien.</li>
+        </ul>
+        <p class="why"><b>Pourquoi Hangfire :</b> il range sa file dans PostgreSQL, donc pas de Redis ni de RabbitMQ à héberger. Une tâche qui échoue est rejouée automatiquement, et son tableau de bord (réservé aux admins) montre ce qui a échoué.</p>
+      </article>
+      <article class="card" id="b-auth">
+        <div class="card-h"><h4>Authentification</h4><span class="tag v1">V1</span></div>
+        <span class="pick">ASP.NET Core Identity · cookies · TOTP</span>
+        <ul>
+          <li>Session dans un cookie <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>, révocable à tout moment ; 30 minutes d'inactivité, 30 jours avec « Se souvenir de moi ».</li>
+          <li>Hachage des mots de passe, verrouillage après échecs répétés, jetons de confirmation d'e-mail et de réinitialisation : tout est fourni par Identity. Code à 6 chiffres dans le checkout, lien de réinitialisation valable 24 h.</li>
+          <li>Double authentification TOTP intégrée à Identity : facultative pour les clients, obligatoire pour le back-office (avec clé de sécurité en option).</li>
+          <li>Protection anti-CSRF native d'ASP.NET Core. Clés de chiffrement des cookies conservées en base pour survivre aux redémarrages des conteneurs.</li>
+          <li>V2 : jetons d'accès courts et jetons de rafraîchissement pour l'app mobile.</li>
+        </ul>
+        <p class="why"><b>Pourquoi :</b> on ne réécrit pas la sécurité d'un site de sécurité. Identity est maintenu par Microsoft et couvre presque toutes les exigences des pages 13 à 16 du cahier.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-h"><h3>Données</h3><span class="muted">ce qui est stocké, et où</span></div>
+    <div class="cards">
+      <article class="card" id="b-db">
+        <div class="card-h"><h4>PostgreSQL</h4><span class="tag v1">V1</span></div>
+        <span class="pick">PostgreSQL · pg_trgm · fuzzystrmatch · migrations EF Core</span>
+        <ul>
+          <li>Données relationnelles : comptes, entreprises, adresses, catalogue et traductions, commandes, miroir des abonnements et factures, messages de support, journal d'administration.</li>
+          <li>Recherche : index trigrammes et plein texte par langue ; l'ordre « exact, commence par, contient, une faute » s'écrit en une requête SQL classée.</li>
+          <li><b>En local et en préproduction</b> : un conteneur dans Docker Compose. <b>En production</b> : de préférence une base managée chez l'hébergeur, pour les sauvegardes quotidiennes et la restauration à un instant donné sans effort (ticket 48).</li>
+        </ul>
+        <p class="why"><b>Pourquoi :</b> commandes et abonnements exigent des transactions fiables. Avec un catalogue de quelques centaines de services <span class="tag h">H2</span>, la recherche répond en quelques millisecondes et reflète instantanément toute modification du back-office. SQL Server, classique avec .NET, n'apporterait rien ici et coûte une licence au-delà de l'édition Express.</p>
+      </article>
+      <article class="card" id="b-storage">
+        <div class="card-h"><h4>Stockage objet</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Stockage compatible S3 (Scaleway ou OVH) · MinIO en local</span>
+        <ul>
+          <li>Images du carrousel, des catégories et des produits, envoyées depuis le back-office par un lien d'envoi signé, servies par le CDN.</li>
+          <li>Factures PDF dans un espace privé, téléchargées par le client via un lien signé valable quelques minutes.</li>
+        </ul>
+        <p class="why"><b>Pourquoi :</b> les fichiers ne doivent pas vivre dans les conteneurs, qui sont jetables, ni sur le disque de l'unique machine. Le cahier exige que les factures ne soient accessibles qu'aux utilisateurs connectés.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-h"><h3>Services externes</h3><span class="muted">ce qu'on n'a pas intérêt à construire</span></div>
+    <div class="cards">
+      <article class="card" id="b-stripe">
+        <div class="card-h"><h4>Stripe</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Billing · Payment Element · Tax · Radar · SDK Stripe.net</span>
+        <ul>
+          <li><b>Carte et IBAN</b> saisis dans un module Stripe intégré à la page Angular : notre serveur ne voit jamais le numéro ni le CVV. Conformité PCI-DSS au niveau le plus léger (questionnaire SAQ A).</li>
+          <li><b>Abonnements</b> : mensuel ou annuel, par licence, changement d'offre au prorata, renouvellement automatique, relances après échec.</li>
+          <li><b>Cartes enregistrées</b> : on ne garde que l'identifiant Stripe, la marque et les 4 derniers chiffres.</li>
+          <li><b>TVA</b> intracommunautaire et étrangère calculée par Stripe Tax ; <b>fraude</b> filtrée par Radar (ticket 46).</li>
+        </ul>
+        <p class="why"><b>Pourquoi :</b> c'est la seule façon réaliste de respecter l'exigence « normes de sécurité les plus strictes » sur le paiement. Le SDK officiel Stripe.net s'intègre directement à l'API. Coût : commission par transaction, plus un pourcentage pour Billing et Tax (tarifs publics à vérifier) <span class="tag h">H5</span>.</p>
+      </article>
+      <article class="card" id="b-mail">
+        <div class="card-h"><h4>E-mails transactionnels</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Brevo (API ou SMTP via MailKit) · modèles MJML</span>
+        <p>Envoi des e-mails depuis le worker, avec domaine authentifié (SPF, DKIM, DMARC) pour ne pas finir en spam. Modèles traduits dans les langues du site. En local, Mailpit (un conteneur de plus dans Compose) capture les e-mails pour les tests.</p>
+        <p class="why"><b>Pourquoi Brevo :</b> fournisseur français, données en UE, offre gratuite suffisante pour le projet. Postmark est une alternative plus orientée développeurs. <span class="tag h">H9</span></p>
+      </article>
+      <article class="card" id="b-obs">
+        <div class="card-h"><h4>Mesure d'audience et supervision</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Matomo · Sentry (UE) · Serilog</span>
+        <ul>
+          <li>Matomo configuré pour être exempté de consentement selon la CNIL : pas de bandeau cookies (ticket 35, <span class="tag q">Q80</span>).</li>
+          <li>Sentry remonte les erreurs d'Angular et de .NET avec leur contexte (SDK officiels pour les deux).</li>
+          <li>Journaux structurés avec Serilog, contrôles de santé ASP.NET Core exposés à une sonde de disponibilité, alerte si les webhooks Stripe échouent.</li>
+        </ul>
+      </article>
+      <article class="card" id="b-invoice">
+        <div class="card-h"><h4>Facturation électronique</h4><span class="tag v2">V2</span></div>
+        <span class="pick">Plateforme agréée (PA) de Sentivo</span>
+        <p>Depuis le 1er septembre 2026, toutes les entreprises françaises doivent pouvoir recevoir des factures électroniques via une plateforme agréée, et les grandes entreprises et ETI doivent en émettre ; les PME suivent en septembre 2027.</p>
+        <p class="why"><b>Dans l'architecture :</b> le module Factures est isolé pour pouvoir transmettre les factures à la plateforme de Sentivo sans toucher au reste. En V1, factures PDF émises par Stripe avec mentions obligatoires (SIREN, TVA). <span class="tag h">H8</span> <span class="tag q">Q50</span></p>
+      </article>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-h"><h3>Livraison</h3><span class="muted">comment le code arrive en production</span></div>
+    <div class="cards">
+      <article class="card" id="b-ci">
+        <div class="card-h"><h4>Dépôt et intégration continue</h4><span class="tag v1">V1</span></div>
+        <span class="pick">GitHub · Actions · registre d'images</span>
+        <p>Un seul dépôt : <code>front/</code> (espace de travail Angular avec le site, le back-office et une bibliothèque <code>ui</code> partagée aux couleurs de la charte), <code>back/</code> (solution .NET : passerelle, API, worker, modules, tests), <code>deploy/</code> (fichiers Docker Compose par environnement).</p>
+        <ul>
+          <li>À chaque pull request : lint, compilation, tests unitaires (xUnit côté .NET, Vitest ou Jest côté Angular), tests d'intégration de l'API sur une vraie base (Testcontainers), audit des dépendances, analyse CodeQL.</li>
+          <li>Sur <code>main</code> : construction des images Docker, envoi au registre, migrations EF Core, déploiement en préproduction, tests de bout en bout Playwright avec Stripe en mode test, contrôle d'accessibilité axe.</li>
+          <li>Sur une étiquette de version : même chose en production, après validation manuelle.</li>
+        </ul>
+      </article>
+      <article class="card" id="b-host">
+        <div class="card-h"><h4>Hébergement et Docker Compose</h4><span class="tag v1">V1</span></div>
+        <span class="pick">Machine virtuelle en France (Scaleway ou OVHcloud)</span>
+        <ul>
+          <li><b>Un seul fichier Compose de base</b> décrit les conteneurs <code>yarp</code>, <code>web-ssr</code>, <code>api</code>, <code>worker</code>. Des fichiers complémentaires ajoutent, selon l'environnement, PostgreSQL, MinIO, Mailpit et la CLI Stripe (en local) ou les adresses des services managés (en production).</li>
+          <li><b>Le même système partout</b> : un développeur lance toute la plateforme avec <code>docker compose up</code>, et la préproduction tourne exactement comme la production.</li>
+          <li><b>Déploiement</b> : GitHub Actions se connecte à la machine, récupère les nouvelles images et relance les conteneurs. Secrets dans les variables d'environnement de la machine, jamais dans le dépôt.</li>
+        </ul>
+        <p class="why"><b>Limite à annoncer au client :</b> Compose tourne sur une seule machine, donc une panne de celle-ci coupe le site le temps de la relancer. C'est acceptable pour un MVP, avec la base et les fichiers hors de la machine. Si Sentivo exige une forte disponibilité, les mêmes images passent sur un service de conteneurs managé ou Kubernetes. <span class="tag h">H4</span> <span class="tag q">Q77</span> <span class="tag q">Q85</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="flux">
+  <div class="sec-head">
+    <span class="eyebrow">Interactions</span>
+    <h2 id="flux">Trois parcours qui traversent l'architecture</h2>
+    <p class="muted">Ces parcours sont les plus exigeants du cahier des charges. Ils montrent comment les briques coopèrent et serviront de base aux diagrammes de séquence du DAT.</p>
+  </div>
+  <div class="flows">
+    <article class="flow">
+      <h3>Souscrire un abonnement</h3>
+      <ol>
+        <li>Le client valide son panier. S'il n'a pas de compte, il le crée dans le tunnel et confirme son e-mail par un code.</li>
+        <li>Il choisit ou saisit son adresse de facturation et les informations de son entreprise (SIREN, n° de TVA).</li>
+        <li>L'API crée le client et l'abonnement chez Stripe, au statut « en attente de paiement ».</li>
+        <li class="pay">Le client saisit sa carte ou son IBAN dans le module Stripe ; 3-D Secure s'affiche si la banque l'exige.</li>
+        <li class="pay">Stripe envoie un webhook signé, qui passe par YARP. L'API vérifie la signature, enregistre l'événement une seule fois, puis crée une tâche Hangfire.</li>
+        <li>Le worker active la commande, archive la facture et envoie l'e-mail de confirmation. Sentivo est prévenu pour mettre le service en route <span class="tag h">H6</span>.</li>
+      </ol>
+      <p class="res">La page de confirmation n'active rien elle-même : seul le webhook fait foi, ce qui évite une commande « payée » alors que le paiement a échoué.</p>
+    </article>
+    <article class="flow">
+      <h3>Rechercher un service</h3>
+      <ol>
+        <li>Le client tape dans la barre de recherche ; Angular attend 200 ms de pause (<code>debounceTime</code>) avant d'interroger l'API.</li>
+        <li>L'API construit une seule requête SQL : texte, facettes (catégories, caractéristiques, prix ramené à un mois et un utilisateur, disponibles seulement), tri et pagination.</li>
+        <li>PostgreSQL classe les résultats : correspondance exacte, puis « commence par », puis « contient », puis une lettre de différence.</li>
+        <li>L'API renvoie résultats et compteurs de facettes ; le temps serveur est mesuré à chaque requête.</li>
+      </ol>
+      <p class="res">Objectif : 100 ms côté serveur pour 95 % des requêtes, vérifié par un test de charge k6 en préproduction. Si le catalogue dépasse quelques milliers de services, le module Recherche bascule sur Meilisearch sans changer son interface.</p>
+    </article>
+    <article class="flow">
+      <h3>Modifier l'accueil depuis le back-office</h3>
+      <ol>
+        <li>Un administrateur change une image du carrousel : l'image part directement dans le stockage objet via un lien d'envoi signé.</li>
+        <li>Il réordonne les sections et enregistre ; l'API valide, enregistre et inscrit l'action dans le journal d'administration.</li>
+        <li>L'API demande au CDN de vider le cache des pages concernées.</li>
+        <li>La visite suivante est rendue par le serveur Angular avec le nouveau contenu, puis remise en cache.</li>
+      </ol>
+      <p class="res">Le même mécanisme sert pour le statut d'un service : passer un produit « En maintenance » change immédiatement sa fiche, son bouton d'achat et son rang dans la recherche.</p>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="stack">
+  <div class="sec-head">
+    <span class="eyebrow">Technologies retenues et benchmark</span>
+    <h2 id="stack">La stack proposée</h2>
+    <p class="muted">Chaque ligne donne le choix, la raison liée au besoin de Sentivo et l'alternative sérieuse à présenter dans le benchmark du document de cadrage. Les compétences de l'équipe sont un critère officiel du benchmark.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Brique</th><th>Choix</th><th>Pourquoi, pour Sentivo</th><th>Alternative étudiée</th></tr></thead>
+      <tbody>
+        <tr><td>Langages</td><td><span class="mono">TypeScript + C#</span></td><td>Deux langages typés que l'équipe maîtrise. Le contrat entre les deux est assuré par la documentation OpenAPI, d'où est généré le client Angular : une erreur de type entre front et back casse la compilation.</td><td>TypeScript partout (Node.js), un seul langage mais moins de maîtrise dans l'équipe</td></tr>
+        <tr><td>Site client</td><td><span class="mono">Angular + SSR</span></td><td>Rendu serveur pour la vitesse mobile et le référencement, choix du mode de rendu par page, PWA intégrée, CDK pour l'accessibilité et le sens d'écriture.</td><td>Next.js (React), plus répandu pour l'e-commerce mais nouveau pour l'équipe</td></tr>
+        <tr><td>Back-office</td><td><span class="mono">Angular + PrimeNG</span></td><td>Même framework que le site ; tableaux triables, filtres et sélection multiple fournis.</td><td>Angular Material, plus sobre mais tableaux moins complets</td></tr>
+        <tr><td>Passerelle</td><td><span class="mono">YARP</span></td><td>Une seule entrée, un seul domaine pour le site et l'API, limitation de débit et en-têtes de sécurité au même endroit, configuré en C#.</td><td>Traefik ou Caddy (certificats automatiques) ; Nginx</td></tr>
+        <tr><td>API</td><td><span class="mono">ASP.NET Core (.NET 10 LTS)</span></td><td>Très performant, sécurité intégrée (Identity, anti-CSRF, limitation de débit), version maintenue jusqu'en novembre 2028, au-delà de la fin du projet.</td><td>NestJS (Node), Spring Boot (Java), Symfony (PHP)</td></tr>
+        <tr><td>Base et accès</td><td><span class="mono">PostgreSQL + EF Core</span></td><td>Transactions pour l'argent, recherche approximative intégrée, file Hangfire intégrée. EF Core génère des requêtes paramétrées (anti-injection SQL) et versionne les migrations.</td><td>SQL Server, natif avec .NET mais payant au-delà de l'édition Express et sans équivalent simple de pg_trgm</td></tr>
+        <tr><td>Recherche</td><td><span class="mono">PostgreSQL</span></td><td>Catalogue de taille modeste, mise à jour instantanée sans synchronisation, règles de pertinence du cahier exprimables exactement en SQL. <span class="tag h">H2</span></td><td>Meilisearch ou Elasticsearch : plus puissants, mais un service de plus à synchroniser</td></tr>
+        <tr><td>Tâches de fond</td><td><span class="mono">Hangfire</span></td><td>File stockée dans PostgreSQL, relances automatiques, tâches planifiées et tableau de bord.</td><td>Quartz.NET (planification seule) ; RabbitMQ (un service de plus)</td></tr>
+        <tr><td>Paiement</td><td><span class="mono">Stripe Billing</span></td><td>Abonnements, prorata, relances, SEPA, 3-D Secure, TVA, fraude, factures : tickets 14, 30 et 41 sans les coder.</td><td>Mollie, européen, bonne option si Stripe est refusé ; PayPal, moins complet sur les abonnements B2B</td></tr>
+        <tr><td>Design system</td><td><span class="mono">Bibliothèque Angular + Storybook</span></td><td>Composants accessibles partagés entre site et back-office, jetons de couleurs et typographie de la charte, styles logiques compatibles RTL.</td><td>Thème PrimeNG seul, plus rapide mais moins fidèle à la charte</td></tr>
+        <tr><td>Tests</td><td><span class="mono">xUnit · Testcontainers · Vitest · Playwright · k6 · axe</span></td><td>Unitaires, intégration, bout en bout, charge (100 ms) et accessibilité (WCAG AA) : les catégories attendues dans le DCT.</td><td>NUnit, Jest, Cypress</td></tr>
+        <tr><td>Déploiement</td><td><span class="mono">Docker Compose</span></td><td>Le même fichier lance la plateforme en local, en préproduction et en production ; simple à comprendre et à documenter. <span class="tag h">H4</span></td><td>Service de conteneurs managé, ou Kubernetes : plus de disponibilité, beaucoup plus d'exploitation</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="adr">
+  <div class="sec-head">
+    <span class="eyebrow">Décisions d'architecture</span>
+    <h2 id="adr">Sept décisions à défendre au cadrage</h2>
+    <p class="muted">Ce sont les choix structurants. Chacun deviendra une fiche de décision dans le DAT, avec son contexte, les options et ses conséquences.</p>
+  </div>
+  <div class="adrs">
+    <article class="adr"><span class="id">DA-01</span><h4>Monolithe modulaire plutôt que microservices</h4><p>Un seul déploiement d'API, mais un projet C# par module, avec des dépendances contrôlées. Plus simple à tester, déboguer et héberger pour 4 personnes.</p><p class="alt">Évolution prévue : un module très sollicité (recherche, statistiques) pourra devenir un service à part ; YARP n'aura qu'une route à ajouter.</p></article>
+    <article class="adr"><span class="id">DA-02</span><h4>YARP comme seule porte d'entrée</h4><p>Tout le trafic passe par la passerelle, qui centralise routage, limitation de débit et en-têtes de sécurité. Le site et l'API partagent un domaine.</p><p class="alt">Alternative : exposer chaque conteneur séparément, au prix d'un CORS à ouvrir et de règles de sécurité dupliquées.</p></article>
+    <article class="adr"><span class="id">DA-03</span><h4>Stripe est la source de vérité de l'argent</h4><p>Paiements, abonnements et factures sont créés chez Stripe ; notre base en garde une copie à jour grâce aux webhooks, traités une seule fois chacun.</p><p class="alt">Conséquence : aucune donnée de carte chez nous, et le statut d'une commande ne change que sur un événement Stripe vérifié.</p></article>
+    <article class="adr"><span class="id">DA-04</span><h4>La recherche reste dans PostgreSQL en V1</h4><p>Elle respecte les 100 ms et la mise à jour instantanée sans service supplémentaire, tant que le catalogue reste modeste.</p><p class="alt">Seuil de bascule vers Meilisearch : temps p95 au-dessus de 80 ms au test de charge, ou plusieurs milliers de services.</p></article>
+    <article class="adr"><span class="id">DA-05</span><h4>PWA en V1, application mobile en V2</h4><p>Le site installable couvre la consultation, l'achat et les notifications. L'app de la V2 reprendra le code Angular avec Ionic et Capacitor, et appellera la même API.</p><p class="alt">Alternatives V2 : .NET MAUI (C#, interface à réécrire) ou Flutter (nouveau langage). Cohérent avec la proposition faite au client (Q67).</p></article>
+    <article class="adr"><span class="id">DA-06</span><h4>Sessions en cookie plutôt que jetons dans le navigateur</h4><p>Un cookie <code>HttpOnly</code> n'est pas lisible par un script injecté, et une session se révoque immédiatement. Les jetons sont réservés à l'app mobile.</p><p class="alt">Possible parce que YARP sert le site et l'API sous le même domaine ; la protection CSRF repose sur <code>SameSite</code> et l'anti-forgery d'ASP.NET Core.</p></article>
+    <article class="adr"><span class="id">DA-07</span><h4>Docker Compose sur une machine, données hors de la machine</h4><p>Les conteneurs sont jetables ; la base (managée en production) et les fichiers (stockage objet) n'y sont pas, donc une machine perdue se reconstruit en quelques minutes.</p><p class="alt">À revoir si le client demande un taux de disponibilité élevé (Q77) ou un hébergement qualifié (Q85).</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="secu">
+  <div class="sec-head">
+    <span class="eyebrow">Contraintes non fonctionnelles</span>
+    <h2 id="secu">Sécurité, RGPD et performance : où chaque exigence est traitée</h2>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Exigence du cahier</th><th>Réponse dans l'architecture</th><th>Brique</th></tr></thead>
+      <tbody>
+        <tr><td>Données de paiement chiffrées</td><td>Elles ne passent jamais par nos serveurs : saisies dans le module Stripe, stockées chez Stripe.</td><td>Stripe</td></tr>
+        <tr><td>Injection SQL</td><td>Requêtes paramétrées générées par EF Core ; les requêtes de recherche écrites à la main passent par des paramètres liés (<code>FromSql</code> interpolé).</td><td>API</td></tr>
+        <tr><td>XSS</td><td>Échappement et assainissement automatiques d'Angular, politique de sécurité de contenu (CSP) posée par YARP, aucun HTML libre accepté depuis le back-office.</td><td>Site, back-office, YARP</td></tr>
+        <tr><td>CSRF</td><td>Cookies <code>SameSite</code>, anti-forgery d'ASP.NET Core, pris en charge nativement par le client HTTP d'Angular.</td><td>API</td></tr>
+        <tr><td>Sessions sécurisées</td><td>Cookie <code>HttpOnly</code> et <code>Secure</code> géré par Identity, expiration, révocation à la déconnexion et au changement de mot de passe.</td><td>Authentification</td></tr>
+        <tr><td>2FA administrateurs</td><td>TOTP obligatoire via Identity, clé de sécurité en option, journal de toutes les actions d'administration, back-office restreint par IP si souhaité.</td><td>Back-office, API, YARP</td></tr>
+        <tr><td>Mots de passe</td><td>Hachage Identity, verrouillage après échecs, limitation de débit sur la connexion, contrôle contre les mots de passe déjà fuités, message de connexion unique pour ne pas révéler qui est client.</td><td>Authentification, YARP</td></tr>
+        <tr><td>SSL</td><td>TLS public au CDN, certificat d'origine entre le CDN et YARP, HSTS.</td><td>CDN, YARP</td></tr>
+        <tr><td>Tests de sécurité réguliers</td><td>Audit des dépendances (npm et NuGet) et CodeQL à chaque pull request, scan OWASP ZAP sur la préproduction avant chaque version.</td><td>CI/CD</td></tr>
+        <tr><td>RGPD</td><td>Hébergement en France, données minimales (téléphone facultatif), suppression du compte à la demande, factures conservées 10 ans, purges automatiques.</td><td>Worker, base</td></tr>
+        <tr><td>Recherche &lt; 100 ms</td><td>Index dédiés, une seule requête, API .NET rapide, mesure p95 en continu.</td><td>API, base</td></tr>
+        <tr><td>Sauvegarde et reprise</td><td>Sauvegardes quotidiennes de la base managée, versions des fichiers conservées, plateforme reconstructible depuis le dépôt avec Docker Compose, test de restauration documenté.</td><td>Base, stockage, Compose</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="dim">
+  <div class="sec-head">
+    <span class="eyebrow">Dimensionnement</span>
+    <h2 id="dim">Taillée pour une équipe de 3 ou 4</h2>
+    <p class="muted">L'architecture a été réduite à ce que l'équipe peut construire, tester et exploiter elle-même d'ici la soutenance de juin 2027.</p>
+  </div>
+  <div class="kv">
+    <div><b>2</b><span>langages typés que l'équipe connaît déjà</span></div>
+    <div><b>1</b><span>dépôt, un seul pipeline</span></div>
+    <div><b>4</b><span>conteneurs applicatifs (YARP, site, API, worker), plus le back-office en fichiers statiques</span></div>
+    <div><b>1</b><span>base de données, qui fait aussi recherche et file de tâches</span></div>
+    <div><b>1</b><span>fichier Docker Compose de base pour les 3 environnements</span></div>
+    <div><b>≈ 30 à 100 €</b><span>par mois en production, hors commissions Stripe <span class="tag h">H3</span> <span class="tag h">H9</span></span></div>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <h3>Répartition possible du travail</h3>
+      <ul>
+        <li><b>Front client</b> : site Angular, bibliothèque de composants, PWA, i18n et accessibilité.</li>
+        <li><b>Back-office</b> : écrans PrimeNG, tableau de bord, rôles, contenus de l'accueil.</li>
+        <li><b>API métier</b> : catalogue, recherche, comptes et Identity, support et FAQ.</li>
+        <li><b>Paiement et plateforme</b> : Stripe, webhooks, worker Hangfire, factures, YARP, Docker Compose et CI/CD.</li>
+      </ul>
+      <p class="muted">À trois, les rôles « back-office » et « API métier » fusionnent. Chaque pull request est relue par une autre personne, idéalement de l'autre côté (front ou back), pour que chacun comprenne les deux langages.</p>
+    </div>
+    <div class="panel">
+      <h3>Ce qu'on s'interdit volontairement en V1</h3>
+      <ul>
+        <li>Microservices, Kubernetes, bus de messages : trop d'exploitation pour aucun gain à ce volume.</li>
+        <li>Redis et moteur de recherche séparé : ajoutés seulement si les mesures le justifient.</li>
+        <li>Code de paiement maison ou stockage de cartes.</li>
+        <li>Base de données dans un conteneur en production : on perdrait les sauvegardes managées.</li>
+        <li>IA générative dans le chatbot : coût à l'usage et données potentiellement hors UE.</li>
+      </ul>
+      <p class="muted">Ces renoncements sont des arguments à présenter au client : la modalité du projet demande une architecture justifiée par le besoin réel.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="perimetre">
+  <div class="sec-head">
+    <span class="eyebrow">Périmètre</span>
+    <h2 id="perimetre">Ce qui est en V1, ce qui part en V2</h2>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <h3>V1 <span class="tag v1">MVP de juin 2027</span></h3>
+      <ul>
+        <li>Site PWA FR et EN, architecture prête pour la droite-à-gauche, accessibilité WCAG AA.</li>
+        <li>Accueil, catégories, fiche produit avec statut de service, recherche à facettes.</li>
+        <li>Panier, compte obligatoire avec inscription dans le tunnel, checkout Stripe par carte et SEPA, prix HT et TVA calculée.</li>
+        <li>Compte client : profil, adresses, moyens de paiement, abonnements (renouveler, changer d'offre, résilier), historique et factures PDF.</li>
+        <li>Formulaire de contact et chatbot FAQ guidée, avec transfert vers le support dans le back-office.</li>
+        <li>Back-office en anglais : produits, catégories, contenus de l'accueil, commandes, clients, messages, FAQ, tableau de bord, 2FA.</li>
+        <li>E-mails transactionnels, mesure d'audience, supervision, sauvegardes, CI/CD.</li>
+      </ul>
+    </div>
+    <div class="panel v2p" id="v2">
+      <h3>V2 <span class="tag v2">après le MVP</span></h3>
+      <ul>
+        <li><b>Application mobile</b> iOS et Android avec Ionic et Capacitor, qui reprend les composants et services Angular et appelle la même API, avec notifications push et mode hors ligne (Q67 à Q72).</li>
+        <li><b>Arabe et hébreu</b> : traductions et recette en droite-à-gauche, l'architecture étant prête (Q73).</li>
+        <li><b>Codes promo</b> et promotions, via les coupons Stripe (ticket 55).</li>
+        <li><b>Moyens de paiement locaux</b> par pays et multi-devises (ticket 57).</li>
+        <li><b>Comptes d'entreprise multi-utilisateurs</b> avec rôles acheteur, comptable, lecteur <span class="tag h">H7</span>.</li>
+        <li><b>Facturation électronique</b> via la plateforme agréée de Sentivo <span class="tag h">H8</span>.</li>
+        <li><b>Chatbot IA</b>, si un fournisseur conforme au RGPD est validé.</li>
+        <li><b>Activation automatique</b> du service acheté dans les outils Sentivo, et connexion au CRM ou à l'ERP (Q86) <span class="tag h">H6</span>.</li>
+        <li>Haute disponibilité (plusieurs machines ou conteneurs managés), Meilisearch, Redis, SSO pour les équipes Sentivo : seulement si les mesures ou le client le demandent.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="hyp-t" id="hypotheses">
+  <div class="sec-head">
+    <span class="eyebrow">À valider au cadrage du 05/01/2027</span>
+    <h2 id="hyp-t">Les hypothèses</h2>
+    <p class="muted">Sans réponse du client, on avance sur l'hypothèse. La colonne de droite dit ce qui change si elle est fausse.</p>
+  </div>
+  <div class="hyps">
+    <div class="hyp" id="h1"><span class="hid">H1</span><p><b>Tranchée par l'équipe le 30/11/2026</b> : Angular pour les interfaces, C# ASP.NET Core pour l'API, YARP en passerelle, Docker Compose pour le déploiement.</p><p class="if">Ne dépend pas du client. Le client valide la stack au cadrage, mais elle se justifie par le besoin et par les compétences de l'équipe.</p></div>
+    <div class="hyp" id="h2"><span class="hid">H2</span><p>Le catalogue compte quelques dizaines à quelques centaines de services au lancement. <span class="tag q">Q16</span></p><p class="if">Sinon : le module Recherche passe sur Meilisearch, synchronisé par le worker à chaque modification.</p></div>
+    <div class="hyp" id="h3"><span class="hid">H3</span><p>Le trafic de la première année reste modeste : quelques centaines à quelques milliers de visites par jour. <span class="tag q">Q4</span></p><p class="if">Sinon : machine plus puissante, puis plusieurs instances du site et de l'API derrière YARP (ils sont sans état), puis un cache Redis.</p></div>
+    <div class="hyp" id="h4"><span class="hid">H4</span><p>Sentivo n'impose pas d'hébergeur, veut ses données en Union européenne et accepte une disponibilité de MVP sur une seule machine. <span class="tag q">Q77</span> <span class="tag q">Q84</span> <span class="tag q">Q85</span></p><p class="if">Sinon : les mêmes images Docker passent sur un service de conteneurs managé ou chez un fournisseur qualifié SecNumCloud ; seul le fichier de déploiement change.</p></div>
+    <div class="hyp" id="h5"><span class="hid">H5</span><p>Stripe est accepté comme prestataire de paiement. <span class="tag q">Q37</span></p><p class="if">Sinon : Mollie, qui couvre aussi abonnements et SEPA et fournit un SDK .NET ; le module Paiements isole ce choix.</p></div>
+    <div class="hyp" id="h6"><span class="hid">H6</span><p>Après le paiement, Sentivo active le service dans ses propres outils ; la plateforme se contente de le prévenir. <span class="tag q">Q38</span></p><p class="if">Sinon : un module d'activation appelle l'API des produits Sentivo, ce qui demande sa documentation dès le cadrage.</p></div>
+    <div class="hyp" id="h7"><span class="hid">H7</span><p>En V1, un compte correspond à une entreprise et à une seule personne. <span class="tag q">Q43</span></p><p class="if">Sinon : modèle « organisation et membres » dès la V1 (Identity le permet avec des rôles par organisation), avec plus d'écrans de gestion.</p></div>
+    <div class="hyp" id="h8"><span class="hid">H8</span><p>La transmission des factures à une plateforme agréée peut attendre la V2. <span class="tag q">Q50</span></p><p class="if">Sinon : intégration de l'API de la plateforme de Sentivo en V1, au détriment d'une autre fonctionnalité.</p></div>
+    <div class="hyp" id="h9"><span class="hid">H9</span><p>Les services tiers gratuits ou peu coûteux sont autorisés, pour un budget de quelques dizaines d'euros par mois. <span class="tag q">Q6</span></p><p class="if">Sinon : on remplace chaque service par une version auto-hébergée dans Compose, au prix de plus d'exploitation.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="usage">
+  <div class="sec-head">
+    <span class="eyebrow">Suite</span>
+    <h2 id="usage">Où réutiliser cette page</h2>
+  </div>
+  <div class="use">
+    <div><b>Support de cadrage · 04/01/2027</b><span>Le schéma et les sept décisions alimentent la partie « Proposition de solution, architecture et technologies », et le tableau V1 / V2 les parties sur le périmètre.</span></div>
+    <div><b>Document technique de cadrage · 12/01/2027</b><span>La stack et ses alternatives donnent la base du benchmark, à compléter par des critères notés : performance, sécurité, maintenance, compétences de l'équipe.</span></div>
+    <div><b>DAT · 21/06/2027</b><span>Les briques, les trois parcours et le tableau sécurité deviennent les chapitres « modules et interactions », « décisions » et « contraintes non fonctionnelles », mis à jour avec ce qui a réellement été construit.</span></div>
+  </div>
+  <p class="foot">Proposition v0.2 du 30/11/2026, préparée à partir du cahier des charges Sentivo v1.0, des modalités du projet et du document de questions au client. La v0.2 remplace la stack TypeScript de la v0.1 par celle de l'équipe (Angular, ASP.NET Core, YARP, Docker Compose). Aucune réponse du client n'a encore été reçue : tout ce qui porte une étiquette H reste à confirmer.</p>
+</section>
+
+</div>
+</body>
+</html>

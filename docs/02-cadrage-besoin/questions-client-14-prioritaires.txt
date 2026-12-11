@@ -1,0 +1,45 @@
+QUESTIONS DE CADRAGE - PLATEFORME E-COMMERCE SENTIVO
+Projet d'étude B3 Dev 2026/2027 - Réunion de cadrage du 05/01/2027
+14 questions prioritaires, classées par impact sur le périmètre.
+
+=== CIBLE ET MODÈLE ÉCONOMIQUE ===
+
+1. Vous visez les entreprises : de quelle taille ? Les grands comptes continuent-ils de passer par les commerciaux et les devis ?
+
+2. Combien d'offres et de catégories au lancement, et avec quels modèles tarifaires exacts : mensuel, annuel, par utilisateur, par appareil ?
+
+3. Quels pays, langues et devises au lancement ? Les prix sont-ils affichés HT ou TTC ?
+
+=== ACHAT ET ABONNEMENTS ===
+
+4. Une fois l'achat payé, comment le client accède-t-il au service : création d'espace, licences, accès à la console ?
+
+5. Pour des abonnements B2B, peut-on rendre le compte obligatoire et supprimer l'achat en invité ?
+
+6. Un compte représente-t-il une personne, ou une entreprise avec plusieurs utilisateurs et des rôles ?
+
+7. Le renouvellement est-il automatique ? Que se passe-t-il en cas d'échec de paiement ?
+
+8. Comment fonctionne l'essai gratuit : durée, carte demandée ou non, passage au payant ?
+
+=== POINTS DU CAHIER DES CHARGES À CORRIGER ===
+
+9. PAIEMENT : nous ne stockerons aucun numéro de carte ni CVV, car c'est contraire à PCI-DSS. Nous déléguons à Stripe. Acceptez-vous, et faut-il aussi le virement ou le prélèvement SEPA ?
+
+10. STOCK : un "stock épuisé" n'a pas de sens pour du SaaS. Pouvons-nous le remplacer par un statut disponible / en maintenance / indisponible ?
+
+11. RECHERCHE : l'objectif de 100 ms porte-t-il sur le serveur ou l'affichage complet, et pour combien de produits ?
+
+=== BACK-OFFICE ET PÉRIMÈTRE ===
+
+12. Qui utilise le back-office : administrateur, support, commercial, comptabilité ? Avec quels droits, et quels indicateurs comptent le plus ?
+
+13. Le chatbot doit-il être une FAQ à règles ou une IA ? Nous proposons une FAQ en V1.
+
+14. APP MOBILE : le cahier la décrit comme un miroir du site mobile (p. 3), puis comme une app native avec notifications et hors ligne (p. 25). Un site mobile-first installable en PWA couvre déjà le besoin miroir. Nous proposons de reporter l'app native en V2. Êtes-vous d'accord ?
+
+=== POURQUOI REPORTER L'APP MOBILE ===
+
+Si elle n'est qu'un miroir, elle double le développement, les tests et la publication sur les stores, sans valeur nouvelle pour le client. Une PWA donne une icône sur l'écran d'accueil et des notifications. C'est un arbitrage MVP solide à défendre devant le jury.
+
+Les autres questions de la liste complète peuvent être envoyées au client par écrit avant la réunion.
